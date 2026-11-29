@@ -5,6 +5,7 @@ import NegociosLab from './NegociosLab'
 import SimuladorAritmetica from './SimuladorAritmetica'
 import LaboratorioAritmetica from './LaboratorioAritmetica'
 import QuizNegocio from './QuizNegocio'
+import VisualesNota from './visuales/VisualesNota'
 import QuizApunte from '../SimuladorFind/QuizApunte'
 import NegocioDiagrama from './NegocioDiagrama'
 import BpmnLab from './bpmn/BpmnLab'
@@ -24,8 +25,6 @@ const esTituloNumerado = (t) => /^\**\s*\d\uFE0F?\u20E3/.test(t)
 const limpiarTitulo = (t) =>
   t.replace(/^\**\s*\d\uFE0F?\u20E3\s*/, '').replace(/\*\*/g, '')
 
-/* Renderiza una lista de textos intercalando los diagramas o bloques
-   de código que las notas guardan entre ``` ```. */
 function Elementos({ items }) {
   const trozos = []
   let pendientes = []
@@ -68,8 +67,6 @@ function Elementos({ items }) {
   })
 }
 
-/* Lista que agrupa los puntos numerados (1️⃣, 2️⃣…) en sub-bloques con
-   título, tal y como los organiza Notion dentro de los apuntes. */
 export function ListaAgrupada({ items }) {
   if (!items?.length) return null
 
@@ -104,7 +101,6 @@ export function ListaAgrupada({ items }) {
   )
 }
 
-/* Sección plegable: las listas muy largas no aplastan la página. */
 function Seccion({ titulo, items, full = false, ordenada = false }) {
   const [abierto, setAbierto] = useState(true)
   if (!items?.length) return null
@@ -136,8 +132,6 @@ export default function NegocioDoc({ nota, onBack }) {
   const [labAbierto, setLabAbierto] = useState(false)
   const partes = nota.partes ?? []
   const extras = nota.extras ?? []
-  /* El paso a paso se muestra dentro del laboratorio guiado; así no se
-     repite dos veces en la misma página. */
   const extrasVisibles = nota.lab?.pasoAPaso?.length
     ? extras.filter((extra) => !/paso a paso/i.test(extra.seccion))
     : extras
@@ -168,53 +162,41 @@ export default function NegocioDoc({ nota, onBack }) {
         <Inline text={nota.resumen} />
       </p>
 
-      {misiones > 0 && (
-        <div className="negocio-lab">
-          <div className="negocio-lab__text">
-            <span className="negocio-lab__icono">🧪</span>
-            <div>
-              <strong>Laboratorio de este apunte</strong>
-              <p>
-                {misiones} misiones interactivas: emparejar conceptos,
-                completar definiciones, clasificar y ordenar. Gana XP, sube de
-                rango y guarda tu progreso.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="negocio-lab__btn"
-            onClick={() => setLabAbierto(true)}
-          >
-            🧪 Abrir laboratorio
-          </button>
-        </div>
-      )}
-
-      {nota.simulador === 'aritmetica' && (
-        <SimuladorAritmetica key={nota.id} tipo={nota.simuladorTipo} />
-      )}
-
-      {nota.simulador === 'innovacion' && (
-        <SimuladorAritmetica
-          key={nota.id}
-          tipo={nota.simuladorTipo}
-          registro={SIMULADORES_INNOVACION}
-          eyebrow="💡 Innovación interactiva"
-        />
-      )}
-
-      {nota.simulador === 'aritmetica' && (
-        <LaboratorioAritmetica key={`lab-${nota.id}`} nota={nota} />
-      )}
-
-      {nota.id === 'bpmn' && <BpmnLab key="bpmn-lab" />}
-
       <div className="doc-grid">
+        {/* 📝 Definición */}
         <Seccion titulo="📝 Definición" items={nota.definicion} full />
+
+        {/* 🧠 ¿Qué es? */}
         <Seccion titulo="🧠 ¿Qué es?" items={nota.queEs} />
+
+        {/* 🎯 ¿Para qué sirve? */}
         <Seccion titulo="🎯 ¿Para qué sirve?" items={nota.paraQueSirve} />
-        <Seccion titulo="⚙️ ¿Cómo funciona?" items={nota.comoFunciona} full />
+
+        {/* ⚙ ¿Cómo funciona? + simuladores + visuales */}
+        <Seccion titulo="⚙ ¿Cómo funciona?" items={nota.comoFunciona} full />
+        <VisualesNota key={`diag-${nota.id}`} nota={nota} solo="diagramas" />
+       
+
+        {nota.simulador === 'aritmetica' && (
+          <SimuladorAritmetica key={nota.id} tipo={nota.simuladorTipo} />
+        )}
+
+        {nota.simulador === 'innovacion' && (
+          <SimuladorAritmetica
+            key={nota.id}
+            tipo={nota.simuladorTipo}
+            registro={SIMULADORES_INNOVACION}
+            eyebrow="💡 Innovación interactiva"
+          />
+        )}
+
+        {nota.simulador === 'aritmetica' && (
+          <LaboratorioAritmetica key={`lab-${nota.id}`} nota={nota} />
+        )}
+
+        {nota.id === 'bpmn' && <BpmnLab key="bpmn-lab" />}
+
+      
 
         {nota.id === 'bpmn' && <BpmnComoFunciona key="bpmn-como" />}
 
@@ -235,11 +217,15 @@ export default function NegocioDoc({ nota, onBack }) {
           </div>
         ))}
 
-        <Seccion titulo="⚠️ Errores comunes" items={nota.errores} />
+        {/* ⚠ Errores comunes */}
+        <Seccion titulo="⚠ Errores comunes" items={nota.errores} />
+
+        {/* 💼 Casos de uso */}
         <Seccion titulo="💼 Casos de uso" items={nota.casos} />
 
         {nota.id === 'bpmn' && <BpmnCasosUso key="bpmn-casos" />}
 
+        {/* 🧩 Relación con otros conceptos */}
         <Seccion
           titulo="🧩 Relación con otros conceptos"
           items={nota.relacion}
@@ -248,6 +234,7 @@ export default function NegocioDoc({ nota, onBack }) {
 
         {nota.id === 'bpmn' && <BpmnRelacion key="bpmn-relacion" />}
 
+        {/* 🧠 Analogía */}
         {nota.analogia && (
           <div className="doc-card doc-card--full">
             <h3>🧠 Analogía</h3>
@@ -273,12 +260,38 @@ export default function NegocioDoc({ nota, onBack }) {
 
         {nota.id === 'bpmn' && <BpmnProcesos key="bpmn-procesos" />}
 
+        {/* 📝 Notas personales */}
         <Seccion
           titulo="📝 Notas personales"
           items={nota.notasPersonales}
           full
         />
 
+        {/* 🧪 Laboratorio de misiones (al final, antes del quiz) */}
+        {misiones > 0 && (
+          <div className="negocio-lab">
+            <div className="negocio-lab__text">
+              <span className="negocio-lab__icono">🧪</span>
+              <div>
+                <strong>Laboratorio de este apunte</strong>
+                <p>
+                  {misiones} misiones interactivas: emparejar conceptos,
+                  completar definiciones, clasificar y ordenar. Gana XP, sube de
+                  rango y guarda tu progreso.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              className="negocio-lab__btn"
+              onClick={() => setLabAbierto(true)}
+            >
+              🧪 Abrir laboratorio
+            </button>
+          </div>
+        )}
+
+        {/* 🧠 QUIZ */}
         {nota.quiz?.length > 0 && (
           <div
             className="doc-card doc-card--full"
@@ -307,6 +320,7 @@ export default function NegocioDoc({ nota, onBack }) {
           </div>
         )}
 
+        {/* 📚 Fuente */}
         <div className="doc-card doc-card--full negocio-fuente">
           <h3>📚 Fuente:</h3>
           <span>{nota.fuente}</span>

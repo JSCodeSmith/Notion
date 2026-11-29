@@ -33,8 +33,10 @@ import SimuladorRed from '../SimuladoresJS/SimuladorRed'
 import ReduceLab from '../ReduceLab/ReduceLab'
 import ReduceExtras from '../ReduceExtras/ReduceExtras'
 import AdvancedGame from '../AdvancedGame/AdvancedGame'
-import LiveExamples from '../AdvancedGame/LiveExamples'
 import { ADVANCED_GAME_IDS } from '../AdvancedGame/gameConfigs'
+import EntornoApunte from '../ApunteLab/EntornoApunte'
+import MisionApunte from '../ApunteLab/MisionApunte'
+import QuizApunte from '../SimuladorFind/QuizApunte'
 
 import SimuladorFindDiagrama from '../SimuladorFind/SimuladorFindDiagrama' // <-- NUEVA IMPORTACIÓN
 
@@ -60,6 +62,42 @@ import { JUEGOS_APUNTES } from '../SimuladorMetodos/juegosApuntes'
 import { ARRAY_METHOD_IDS } from '../SimuladorMetodos/metodosMeta'
 import { METODOS_ARRAYS } from '../../data/carreras'
 
+
+/* Claves de simulador que este componente sabe renderizar. */
+const SIMULADORES_CONOCIDOS = new Set([
+  'mutador',
+  'utilidad',
+  'string',
+  'numero',
+  'fecha',
+  'json',
+  'temporizador',
+  'promesa',
+  'webapi',
+  'history',
+  'performance',
+  'notification',
+  'push',
+  'filereader',
+  'fullscreen',
+  'share',
+  'clipboard',
+  'cookie',
+  'dom',
+  'eventos',
+  'dialogos',
+  'media',
+  'geo',
+  'math',
+  'intl',
+  'storage',
+  'estilos',
+  'voz',
+  'medios',
+  'red',
+  'reduce-lab',
+  'fisica',
+])
 
 /* Elige el simulador según el campo `simulador` del método.
    `simuladores` permite inyectar simuladores propios desde otras secciones. */
@@ -141,6 +179,31 @@ function Simulador({ metodo, simuladores = {} }) {
         : null
   }
 }
+
+/* Prepara el banco de preguntas para el Quiz de repaso activo.
+   Añade pistas y explicaciones cuando el apunte no las trae. */
+const escaparHtml = (texto) =>
+  String(texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+
+const preguntasRepaso = (metodo) =>
+  (metodo.quiz ?? []).map((pregunta) => {
+    const correcta = pregunta.opciones?.[pregunta.correcta] ?? ''
+    return {
+      ...pregunta,
+      pista:
+        pregunta.pista ??
+        `Repasa «¿Qué es?» y «¿Cómo funciona?» de ${metodo.titulo ?? 'este apunte'}.`,
+      explicacionOk:
+        pregunta.explicacionOk ??
+        `<p>✅ Correcto: <strong>${escaparHtml(correcta)}</strong>.</p>`,
+      explicacionFail:
+        pregunta.explicacionFail ??
+        `<p>❌ La respuesta correcta es <strong>${escaparHtml(correcta)}</strong>. Vuelve al apunte y contrasta la idea antes de reintentar.</p>`,
+    }
+  })
 
 /* ---------- Texto con **negrita**, *cursiva* y `código` ---------- */
 export function Inline({ text }) {
@@ -236,6 +299,11 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
   const esEvento = Boolean(metodo.evento)
 
   const conLaboratorio = esEstructura || esEvento
+  const tieneSimulador = Boolean(
+    metodo.simulador &&
+      (simuladores?.[metodo.simulador] ||
+        SIMULADORES_CONOCIDOS.has(metodo.simulador)),
+  )
 
   return (
     <article className="notion-page detail-page">
@@ -254,19 +322,11 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
       </div>
 
       <div className="doc-grid">
-        {esMetodoArray ? (
-          <div className="doc-triple">
-            <div className="doc-card"><h3>📝 Definición</h3><Contenido data={metodo.definicion} /></div>
-            <div className="doc-card"><h3>🧠 ¿Qué es?</h3><Contenido data={metodo.queEs} /></div>
-            <div className="doc-card"><h3>🎯 ¿Para qué sirve?</h3><Contenido data={metodo.paraQueSirve} /></div>
-          </div>
-        ) : (
-          <>
-            <div className="doc-card"><h3>📝 Definición</h3><Contenido data={metodo.definicion} /></div>
-            <div className="doc-card"><h3>🧠 ¿Qué es?</h3><Contenido data={metodo.queEs} /></div>
-            <div className="doc-card"><h3>🎯 ¿Para qué sirve?</h3><Contenido data={metodo.paraQueSirve} /></div>
-          </>
-        )}
+        <div className="doc-triple">
+          <div className="doc-card"><h3>📝 Definición</h3><Contenido data={metodo.definicion} /></div>
+          <div className="doc-card"><h3>🧠 ¿Qué es?</h3><Contenido data={metodo.queEs} /></div>
+          <div className="doc-card"><h3>🎯 ¿Para qué sirve?</h3><Contenido data={metodo.paraQueSirve} /></div>
+        </div>
 
        {esMetodoArray ? (
          <div
@@ -304,12 +364,19 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
 
         <div className="doc-card doc-card--full">
           <h3>📝 Sintaxis / Estructura</h3>
-          {metodo.sintaxis?.map((s, i) => (
-            <div key={i}>
-              {s.caption && <p className="code-caption">{s.caption}</p>}
-              <CodeBlock code={s.code} />
-            </div>
-          ))}
+          {metodo.sintaxis?.length ? (
+            metodo.sintaxis.map((s, i) => (
+              <div key={i}>
+                {s.caption && <p className="code-caption">{s.caption}</p>}
+                <CodeBlock code={s.code} />
+              </div>
+            ))
+          ) : (
+            <p>
+              Este apunte no separa una sintaxis propia: la estructura se ve
+              directamente en los ejemplos y en el Entorno de Pruebas.
+            </p>
+          )}
           {metodo.nota && (
             <div style={{ marginTop: '12px', padding: '10px 14px', background: '#202020', borderLeft: '3px solid #eab308', borderRadius: '4px' }}>
               <p style={{ margin: 0 }}>💡 <Inline text={metodo.nota} /></p>
@@ -323,59 +390,78 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
           </div>
         )}
 
-        {esMetodoArray ? (
+        {esMetodoArray && (
           <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
             <SimuladorMetodo key={`simulador-${metodo.id}`} metodo={metodo} />
           </div>
-        ) : (
-          metodo.simulador && (
-            <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-              <Simulador metodo={metodo} simuladores={simuladores} />
+        )}
+
+        {esMetodoArray ? (
+          <>
+            <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none', marginTop: '24px' }}>
+              <EntornoPruebaMetodo key={`entorno-${metodo.id}`} metodo={metodo} />
             </div>
-          )
-        )}
+            <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+              <MisionMetodo key={`mision-${metodo.id}`} metodo={metodo} />
+            </div>
+            <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+              <SandboxMetodo key={`sandbox-${metodo.id}`} metodo={metodo} />
+            </div>
+          </>
+        ) : (
+          <>
+            {!conLaboratorio && !esFisica && (
+              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none', marginTop: '24px' }}>
+                {tieneSimulador ? (
+                  <Simulador metodo={metodo} simuladores={simuladores} />
+                ) : (
+                  <EntornoApunte
+                    key={`simulador-apunte-${metodo.id}`}
+                    metodo={metodo}
+                    modo="simulador"
+                  />
+                )}
+              </div>
+            )}
 
-        {esMetodoArray && (
-          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none', marginTop: '24px' }}>
-            <EntornoPruebaMetodo key={`entorno-${metodo.id}`} metodo={metodo} />
-          </div>
-        )}
+            {!conLaboratorio && !esFisica && tieneSimulador && (
+              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+                <EntornoApunte key={`entorno-apunte-${metodo.id}`} metodo={metodo} />
+              </div>
+            )}
 
-        {esMetodoArray && (
-          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-            <MisionMetodo key={`mision-${metodo.id}`} metodo={metodo} />
-          </div>
-        )}
+            {!conLaboratorio && !esFisica && (
+              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+                <MisionApunte key={`mision-apunte-${metodo.id}`} metodo={metodo} />
+              </div>
+            )}
 
-        {esMetodoArray && (
-          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-            <SandboxMetodo key={`sandbox-${metodo.id}`} metodo={metodo} />
-          </div>
-        )}
-
-        {!esMetodoArray && ADVANCED_GAME_IDS.has(metodo.id) && (
-          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-            <AdvancedGame key={`game-${metodo.id}`} metodoId={metodo.id} />
-          </div>
-        )}
-
-      {!esMetodoArray && !conLaboratorio && !esFisica && (  
-          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-            <LiveExamples key={`live-${metodo.id}`} metodo={metodo} />
-          </div>
+            {ADVANCED_GAME_IDS.has(metodo.id) && (
+              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+                <AdvancedGame key={`game-${metodo.id}`} metodoId={metodo.id} />
+              </div>
+            )}
+          </>
         )}
 
         <div className="doc-card doc-card--full">
           <h3>💡 Ejemplos</h3>
-          {metodo.ejemplos?.map((ej, i) => (
-            <div key={i}>
-              <p className="example-title" style={{ marginTop: i > 0 ? '16px' : 0 }}>
-                <strong>{ej.titulo}</strong>
-              </p>
-              {ej.descripcion && <p style={{ margin: '0 0 8px 0' }}><Inline text={ej.descripcion} /></p>}
-              <CodeBlock code={ej.code} />
-            </div>
-          ))}
+          {metodo.ejemplos?.length ? (
+            metodo.ejemplos.map((ej, i) => (
+              <div key={i}>
+                <p className="example-title" style={{ marginTop: i > 0 ? '16px' : 0 }}>
+                  <strong>{ej.titulo}</strong>
+                </p>
+                {ej.descripcion && <p style={{ margin: '0 0 8px 0' }}><Inline text={ej.descripcion} /></p>}
+                <CodeBlock code={ej.code} />
+              </div>
+            ))
+          ) : (
+            <p>
+              Este apunte no incluye ejemplos escritos aparte. Usa el Entorno de
+              Pruebas y los Ejemplos vivos PRO para experimentar con el código.
+            </p>
+          )}
         </div>
 
         {esEstructura && metodo.editor && (
@@ -458,8 +544,25 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
           <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
             <QuizReto key={`quiz-reto-${metodo.id}`} metodo={metodo} />
           </div>
+        ) : metodo.quiz?.length ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <QuizApunte
+              key={`quiz-apunte-${metodo.id}`}
+              preguntas={preguntasRepaso(metodo)}
+              titulo="🚀 Quiz: Repaso Activo"
+              subtitulo={`${metodo.quiz.length} preguntas con pista y explicación de cada respuesta.`}
+              mensajePerfecto={`¡Perfecto! Dominas ${metodo.titulo}.`}
+              mensajeBueno={`Buen intento. Repasa ${metodo.titulo} y vuelve a probar.`}
+            />
+          </div>
         ) : (
-          <Quiz key={metodo.id} preguntas={metodo.quiz} />
+          <div className="doc-card doc-card--full">
+            <h3>🚀 Quiz: Repaso Activo</h3>
+            <p>
+              Este apunte todavía no tiene preguntas de repaso. Usa la Misión #1
+              y los Ejemplos vivos PRO para practicar.
+            </p>
+          </div>
         )}
 
         <div className="doc-card doc-card--full" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>

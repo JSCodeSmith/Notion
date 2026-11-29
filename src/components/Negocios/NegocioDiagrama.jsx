@@ -1,7 +1,8 @@
 import './NegocioDiagrama.css'
+import { DIAGRAMAS_NEGOCIO } from './visuales/diagramasNegocio'
+import DiagramaPro, { VARIANTES_PRO } from './visuales/DiagramasPro'
 
-/* Diagramas de flujo / mapas visuales que sustituyen los antiguos bloques
-   ASCII (cuadros negros con líneas) de la Biblioteca de Negocios. */
+
 
 const DIAGRAMAS = {
   /* ----------------------------- SEPTE ----------------------------- */
@@ -28,7 +29,7 @@ const DIAGRAMAS = {
         items: ['PIB', 'Inflación', 'Intereses', 'Empleo'],
       },
       {
-        icon: '🏛️',
+        icon: '🏛',
         titulo: 'Político',
         texto: 'Gobierno y regulación',
         items: ['Estabilidad', 'Políticas', 'Aranceles', 'Leyes'],
@@ -55,7 +56,7 @@ const DIAGRAMAS = {
     pasos: [
       { icon: '🔍', titulo: 'Escanear', texto: 'Investiga datos del macroentorno.' },
       { icon: '🧭', titulo: 'Clasificar', texto: 'Ubica cada hallazgo en S·E·P·T·E.' },
-      { icon: '⚖️', titulo: 'Valorar', texto: '¿Oportunidad o amenaza? ¿Impacto?' },
+      { icon: '⚖', titulo: 'Valorar', texto: '¿Oportunidad o amenaza? ¿Impacto?' },
       { icon: '🎯', titulo: 'Priorizar', texto: 'Elige los factores críticos.' },
       { icon: '🚀', titulo: 'Actuar', texto: 'Ajusta la estrategia y mide.' },
     ],
@@ -80,7 +81,7 @@ const DIAGRAMAS = {
         b: 'Inflación y volatilidad del tipo de cambio.',
       },
       {
-        icon: '🏛️',
+        icon: '🏛',
         titulo: 'Político',
         a: 'Políticas de inclusión financiera y regulación favorable.',
         b: 'Cambios regulatorios e inestabilidad política.',
@@ -122,10 +123,10 @@ const DIAGRAMAS = {
       { icon: '🧭', titulo: 'Liderazgo', texto: 'Modela, empodera y elimina barreras.' },
       { icon: '🌱', titulo: 'Cultura', texto: 'Seguridad psicológica y experimentación.' },
       { icon: '🎯', titulo: 'Estrategia', texto: 'OKRs y ciclos cortos de planificación.' },
-      { icon: '🕸️', titulo: 'Estructura', texto: 'Equipos autónomos orientados a valor.' },
-      { icon: '⚙️', titulo: 'Procesos', texto: 'Scrum, Kanban, SAFe, DevOps y CI/CD.' },
-      { icon: '🧑‍💻', titulo: 'Personas', texto: 'Talento técnico y habilidades blandas.' },
-      { icon: '☁️', titulo: 'Tecnología', texto: 'Cloud, APIs, microservicios e IA.' },
+      { icon: '🕸', titulo: 'Estructura', texto: 'Equipos autónomos orientados a valor.' },
+      { icon: '⚙', titulo: 'Procesos', texto: 'Scrum, Kanban, SAFe, DevOps y CI/CD.' },
+      { icon: '🧑💻', titulo: 'Personas', texto: 'Talento técnico y habilidades blandas.' },
+      { icon: '☁', titulo: 'Tecnología', texto: 'Cloud, APIs, microservicios e IA.' },
       { icon: '📊', titulo: 'Datos', texto: 'Decisiones en tiempo real y A/B testing.' },
       { icon: '💚', titulo: 'Cliente', texto: 'Feedback continuo y cocreación.' },
       { icon: '🤝', titulo: 'Ecosistema', texto: 'Alianzas, plataformas y socios.' },
@@ -141,8 +142,8 @@ const DIAGRAMAS = {
     pasos: [
       { icon: '🏠', titulo: 'Familia', meta: '1–9 personas', texto: 'Crear un producto que el mercado quiera. MVP y Product-Market Fit.' },
       { icon: '👥', titulo: 'Tribu', meta: '10–99', texto: 'Encontrar un modelo de negocio escalable.' },
-      { icon: '🏘️', titulo: 'Aldea', meta: '100–999', texto: 'Escalar el modelo: procesos, estructura y liderazgo.' },
-      { icon: '🏙️', titulo: 'Ciudad', meta: '1,000–9,999', texto: 'Escalar la organización: cultura y descentralización.' },
+      { icon: '🏘', titulo: 'Aldea', meta: '100–999', texto: 'Escalar el modelo: procesos, estructura y liderazgo.' },
+      { icon: '🏙', titulo: 'Ciudad', meta: '1,000–9,999', texto: 'Escalar la organización: cultura y descentralización.' },
       { icon: '🌍', titulo: 'Nación', meta: '10,000+', texto: 'Escalar el impacto y sostener el liderazgo global.' },
     ],
     pie: 'Cada etapa exige una estrategia distinta: lo que funciona en la Aldea puede romper la Ciudad.',
@@ -153,10 +154,10 @@ const DIAGRAMAS = {
     variante: 'grid',
     tarjetas: [
       { icon: '⚡', titulo: 'Velocidad > eficiencia', texto: 'Crecer rápido importa más que optimizar.' },
-      { icon: '🌪️', titulo: 'Acepta el caos', texto: 'La ineficiencia es parte del crecimiento.' },
+      { icon: '🌪', titulo: 'Acepta el caos', texto: 'La ineficiencia es parte del crecimiento.' },
       { icon: '🧪', titulo: 'Tolerancia al error', texto: 'Equivocarse rápido y aprender.' },
       { icon: '🎯', titulo: 'Enfoque en el mercado', texto: 'Sin efectos de red, no hay Blitzscaling.' },
-      { icon: '🧑‍🚀', titulo: 'Contratación agresiva', texto: 'Talento antes de que exista el rol.' },
+      { icon: '🧑🚀', titulo: 'Contratación agresiva', texto: 'Talento antes de que exista el rol.' },
       { icon: '🔥', titulo: 'Alto rendimiento', texto: 'Cultura exigente y veloz.' },
       { icon: '💸', titulo: 'Capital masivo', texto: 'Grandes rondas para financiar el crecimiento.' },
       { icon: '💡', titulo: 'Innovación continua', texto: 'No te duermas en los laureles.' },
@@ -219,10 +220,10 @@ const DIAGRAMAS = {
     titulo: 'De la infraestructura al software listo para usar',
     variante: 'layers',
     capas: [
-      { icon: '🏗️', titulo: 'IaaS', texto: 'Servidores, redes y almacenamiento alquilados.', meta: 'AWS EC2 · Azure VM · Compute Engine' },
+      { icon: '🏗', titulo: 'IaaS', texto: 'Servidores, redes y almacenamiento alquilados.', meta: 'AWS EC2 · Azure VM · Compute Engine' },
       { icon: '🧰', titulo: 'PaaS', texto: 'Entorno gestionado para construir y desplegar.', meta: 'Elastic Beanstalk · App Engine · App Service' },
-      { icon: '⚙️', titulo: 'FaaS / Serverless', texto: 'Código que corre sin administrar servidores.', meta: 'Lambda · Azure Functions · Cloud Functions' },
-      { icon: '🗄️', titulo: 'DBaaS', texto: 'Bases de datos gestionadas y escalables.', meta: 'RDS · MongoDB Atlas · Cloud SQL' },
+      { icon: '⚙', titulo: 'FaaS / Serverless', texto: 'Código que corre sin administrar servidores.', meta: 'Lambda · Azure Functions · Cloud Functions' },
+      { icon: '🗄', titulo: 'DBaaS', texto: 'Bases de datos gestionadas y escalables.', meta: 'RDS · MongoDB Atlas · Cloud SQL' },
       { icon: '🧠', titulo: 'AIaaS', texto: 'IA y machine learning listos para integrar.', meta: 'SageMaker · Vertex AI · Azure ML' },
       { icon: '💼', titulo: 'SaaS', texto: 'Software completo por suscripción.', meta: 'Salesforce · Slack · Zoom · Workspace' },
     ],
@@ -235,7 +236,7 @@ const DIAGRAMAS = {
     pasos: [
       { icon: '🏢', titulo: 'On-premise', texto: 'Servidores propios, CapEx alto, escalado lento.' },
       { icon: '🔀', titulo: 'Híbrido', texto: 'Parte del negocio migra; se convive con lo local.' },
-      { icon: '☁️', titulo: 'Cloud-First', texto: 'La nube es el núcleo de productos y servicios.' },
+      { icon: '☁', titulo: 'Cloud-First', texto: 'La nube es el núcleo de productos y servicios.' },
       { icon: '⚡', titulo: 'Serverless', texto: 'Equipos enfocados en código, no en servidores.' },
       { icon: '📈', titulo: 'Escala global', texto: 'Regiones múltiples, CDN y resiliencia.' },
     ],
@@ -261,7 +262,7 @@ const DIAGRAMAS = {
     },
     derecha: {
       titulo: 'Cloud-First',
-      icon: '☁️',
+      icon: '☁',
       items: [
         'Infraestructura alquilada',
         'Baja inversión inicial (OpEx)',
@@ -287,14 +288,18 @@ const DIAGRAMAS = {
       { icon: '🎥', titulo: 'Zoom', texto: 'Videoconferencias globales sobre AWS/Oracle.' },
       { icon: '🛒', titulo: 'Mercado Libre', texto: 'E-commerce, fintech y logística cloud-first.' },
       { icon: '💳', titulo: 'Nubank', texto: 'Banca digital nativa de la nube.' },
-      { icon: '🧑‍💻', titulo: 'GitLab', texto: 'DevSecOps como servicio cloud.' },
+      { icon: '🧑💻', titulo: 'GitLab', texto: 'DevSecOps como servicio cloud.' },
     ],
   },
 }
 
+const REGISTRO = { ...DIAGRAMAS, ...DIAGRAMAS_NEGOCIO }
+
+
 export default function NegocioDiagrama({ tipo }) {
-  const d = DIAGRAMAS[tipo]
+   const d = REGISTRO[tipo]
   if (!d) return null
+  if (VARIANTES_PRO.has(d.variante)) return <DiagramaPro d={d} />
 
   return (
     <figure className={`ndg ndg--${d.variante}`}>
