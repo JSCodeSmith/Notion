@@ -472,6 +472,11 @@
   color: #6b7280;
   font-style: italic;
 }
+.sp-code-index {
+  color: #3b82f6;
+  font-weight: bold;
+  margin-right: 6px;
+}
 
 /* MODAL DE INPUT */
 .sp-modal-overlay {

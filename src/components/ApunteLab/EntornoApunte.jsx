@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import CodeEditor from '../CodeBlock/CodeEditor';
 import { ejecutarEnSandbox, salidaDe } from './ejecutarApunte';
 import { ejemplosLaboratorio } from './laboratorioApunte';
 import './ApunteLab.css';
@@ -176,19 +177,13 @@ export default function EntornoApunte({ metodo, modo = 'entorno' }) {
             </button>
           </div>
 
-          <textarea
-            className="ap-lab__editor"
+          <CodeEditor
             value={codigo}
-            onChange={(evento) => setCodigo(evento.target.value)}
-            onKeyDown={(evento) => {
-              if (evento.key === 'Enter' && (evento.ctrlKey || evento.metaKey)) {
-                evento.preventDefault();
-                ejecutar();
-              }
-            }}
-            spellCheck={false}
-            disabled={corriendo}
-            aria-label={`Editor de ${metodo.titulo}`}
+            onChange={setCodigo}
+            onRun={ejecutar}
+            readOnly={corriendo}
+            minHeight={260}
+            ariaLabel={`Editor de ${metodo.titulo}`}
           />
 
           <div className="ap-lab__actions">

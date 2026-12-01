@@ -258,36 +258,79 @@ const PISTAS = {
     'Lee la entrada y aplica el cálculo. No hay callback ni cortocircuito.',
 };
 
+const normalizarOriginal = (pregunta, demo, familia, titulo, indice) => {
+  const originales = Array.isArray(pregunta.opciones) ? pregunta.opciones : [];
+  const correctaTexto = String(
+    originales[pregunta.correcta] ?? originales[0] ?? ''
+  ).trim();
+
+  const vistos = new Set();
+  const opciones = [];
+  const agregar = (valor) => {
+    const texto = String(valor ?? '').trim();
+    if (!texto || vistos.has(texto)) return;
+    vistos.add(texto);
+    opciones.push(texto);
+  };
+
+  agregar(correctaTexto);
+  originales.forEach(agregar);
+  ['undefined', 'null', '[]', '0', '-1', 'false', 'true'].forEach(agregar);
+
+  const cuatro = opciones.slice(0, 4);
+  const mezcladas = barajar(
+    cuatro,
+    semillaDe(`${titulo}-base-${indice}-${pregunta.pregunta ?? ''}`)
+  );
+  const correcta = mezcladas.indexOf(correctaTexto);
+
+  return {
+    ...pregunta,
+    opciones: mezcladas,
+    correcta: correcta >= 0 ? correcta : 0,
+    pista:
+      pregunta.pista ??
+      PISTAS[familia] ??
+      'Repasa el paso a paso del diagrama antes de responder.',
+    explicacionOk:
+      pregunta.explicacionOk ??
+      `<strong>¡Correcto!</strong> Aplicaste bien el comportamiento de <code>${escapeHtml(titulo)}</code>.`,
+    explicacionFail:
+      pregunta.explicacionFail ??
+      `<strong>Incorrecto.</strong> La respuesta correcta es <code>${escapeHtml(
+        correctaTexto
+      )}</code>. Repasa el diagrama y el entorno de prueba.`,
+    codigo: pregunta.codigo ?? demo.demo.code,
+  };
+};
+
 const construirPreguntas = (metodo) => {
   const familia = obtenerFamilia(metodo.id);
   const demo = ejecutarDemo(metodo.id);
   const titulo = metodo.titulo ?? metodo.id;
 
-  const originales = (metodo.quiz ?? []).map((pregunta) => {
-    const correcta = pregunta.opciones?.[pregunta.correcta] ?? '';
-    return {
-      ...pregunta,
-      pista:
-        pregunta.pista ??
-        PISTAS[familia] ??
-        'Repasa el paso a paso del diagrama antes de responder.',
-      explicacionOk:
-        pregunta.explicacionOk ??
-        `<strong>¡Correcto!</strong> Aplicaste bien el comportamiento de <code>${escapeHtml(titulo)}</code>.`,
-      explicacionFail:
-        pregunta.explicacionFail ??
-        `<strong>Incorrecto.</strong> La respuesta correcta es <code>${escapeHtml(
-          correcta
-        )}</code>. Repasa el diagrama y el entorno de prueba.`,
-      codigo: pregunta.codigo ?? demo.demo.code,
-    };
+  const originales = (metodo.quiz ?? []).map((pregunta, indice) =>
+    normalizarOriginal(pregunta, demo, familia, titulo, indice)
+  );
+
+  const vistos = new Set();
+  const unicas = originales.filter((pregunta) => {
+    if (!pregunta.pregunta || vistos.has(pregunta.pregunta)) return false;
+    vistos.add(pregunta.pregunta);
+    return true;
   });
 
-  if (originales.length >= MINIMO_PREGUNTAS) return originales;
+  if (unicas.length >= MINIMO_PREGUNTAS) {
+    return unicas.slice(0, MINIMO_PREGUNTAS);
+  }
 
-  const faltan = MINIMO_PREGUNTAS - originales.length;
-  const extras = preguntasExtra(metodo, familia, demo);
-  return [...originales, ...extras.slice(0, faltan)];
+  const extras = preguntasExtra(metodo, familia, demo).filter((pregunta) => {
+    if (vistos.has(pregunta.pregunta)) return false;
+    vistos.add(pregunta.pregunta);
+    return true;
+  });
+
+  return [...unicas, ...extras].slice(0, MINIMO_PREGUNTAS);
 };
 
 export default function QuizMetodo({ metodo }) {

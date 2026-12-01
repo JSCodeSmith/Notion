@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import CodeBlock from '../CodeBlock/CodeBlock';
+import CodeEditor from '../CodeBlock/CodeEditor';
 import { ejecutarEnSandbox, mismaSalida, salidaDe } from './ejecutarApunte';
 import { ejemplosLaboratorio } from './laboratorioApunte';
 import './ApunteLab.css';
@@ -299,7 +301,7 @@ export default function MisionApunte({ metodo }) {
             worker aislado. Lee la solución de referencia y contrasta la idea con
             los ejemplos del apunte antes de reintentar.
           </p>
-          <pre className="ap-mision__code">{referencia}</pre>
+          <CodeBlock code={referencia} />
         </div>
       ) : (
       <div className="ap-lab__grid">
@@ -321,19 +323,13 @@ export default function MisionApunte({ metodo }) {
             </button>
           </div>
 
-          <textarea
-            className="ap-lab__editor"
+          <CodeEditor
             value={codigo}
-            onChange={(evento) => setCodigo(evento.target.value)}
-            onKeyDown={(evento) => {
-              if (evento.key === 'Enter' && (evento.ctrlKey || evento.metaKey)) {
-                evento.preventDefault();
-                comprobar();
-              }
-            }}
-            spellCheck={false}
-            disabled={corriendo}
-            aria-label={`Editor de la misión de ${metodo.titulo}`}
+            onChange={setCodigo}
+            onRun={comprobar}
+            readOnly={corriendo}
+            minHeight={260}
+            ariaLabel={`Editor de la misión de ${metodo.titulo}`}
           />
 
           <div className="ap-lab__actions">
@@ -346,8 +342,8 @@ export default function MisionApunte({ metodo }) {
               {calculando
                 ? '⏳ Calculando objetivo…'
                 : corriendo
-                  ? '⏳ Comprobando…'
-                  : '✅ Comprobar misión'}
+                  ? '⏳ Ejecutando…'
+                  : '▶ Ejecutar código'}
             </button>
             <button
               type="button"
@@ -363,7 +359,7 @@ export default function MisionApunte({ metodo }) {
               onClick={verSolucion}
               disabled={corriendo}
             >
-              👁️ Ver solución
+              💡 Solución
             </button>
           </div>
         </div>

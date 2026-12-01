@@ -617,3 +617,40 @@
     min-height: 200px;
   }
 }
+
+/* Cabecera del simulador genérico de pasos (reutiliza el look de find). */
+.ap-sim-pasos__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid #30363d;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+  color: #f4f4f5;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.ap-sim-pasos__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #30363d;
+  background: #161b22;
+  color: #58a6ff;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap-sim-pasos__head + .sfi-code-panel {
+  border-radius: 0;
+}

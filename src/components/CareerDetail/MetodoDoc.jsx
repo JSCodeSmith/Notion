@@ -1,42 +1,18 @@
 import { useState } from 'react'
 import CodeBlock from '../CodeBlock/CodeBlock'
-import SimuladorBusqueda from '../SimuladorBusqueda/SimuladorBusqueda'
 import './MetodoFindDoc.css' // reutiliza los mismos estilos (.doc-card, .quiz-btn, etc.)
 
-import SimuladorMutador from '../SimuladorMutador/SimuladorMutador'
-import SimuladorUtilidad from '../SimuladorUtilidad/SimuladorUtilidad'
-import SimuladorString from '../SimuladorString/SimuladorString'
-import SimuladorNumero from '../SimuladorNumero/SimuladorNumero'
-import SimuladorFecha from '../SimuladorFecha/SimuladorFecha'
-import SimuladorJSON from '../SimuladoresJS/SimuladorJSON'
-import SimuladorTemporizador from '../SimuladoresJS/SimuladorTemporizador'
-import SimuladorPromesa from '../SimuladoresJS/SimuladorPromesa'
-import SimuladorWebAPI from '../SimuladoresJS/SimuladorWebAPI'
-import SimuladorHistorial from '../SimuladoresJS/SimuladorHistorial'
-import SimuladorPerformance from '../SimuladoresJS/SimuladorPerformance'
-import SimuladorNotificaciones from '../SimuladoresJS/SimuladorNotificaciones'
-import SimuladorFileReader from '../SimuladoresJS/SimuladorFileReader'
-import SimuladorFullscreen from '../SimuladoresJS/SimuladorFullscreen'
-import SimuladorNavegador from '../SimuladoresJS/SimuladorNavegador'
-import SimuladorDOM from '../SimuladoresDOM/SimuladorDOM'
-import SimuladorEventos from '../SimuladoresDOM/SimuladorEventos'
-import SimuladorDialogos from '../SimuladoresDOM/SimuladorDialogos'
-import SimuladorMedia from '../SimuladoresDOM/SimuladorMedia'
-import SimuladorGeo from '../SimuladoresDOM/SimuladorGeo'
-import SimuladorMath from '../SimuladoresJS/SimuladorMath'
-import SimuladorStorage from '../SimuladoresJS/SimuladorStorage'
-import SimuladorEstilos from '../SimuladoresJS/SimuladorEstilos'
-import SimuladorIntl from '../SimuladoresJS/SimuladorIntl'
-import SimuladorVoz from '../SimuladoresJS/SimuladorVoz'
-import SimuladorMedios from '../SimuladoresJS/SimuladorMedios'
-import SimuladorRed from '../SimuladoresJS/SimuladorRed'
-import ReduceLab from '../ReduceLab/ReduceLab'
 import ReduceExtras from '../ReduceExtras/ReduceExtras'
 import AdvancedGame from '../AdvancedGame/AdvancedGame'
 import { ADVANCED_GAME_IDS } from '../AdvancedGame/gameConfigs'
 import EntornoApunte from '../ApunteLab/EntornoApunte'
 import MisionApunte from '../ApunteLab/MisionApunte'
+import DiagramaComoFunciona from '../ApunteLab/DiagramaComoFunciona'
+import DiagramaFlujoComparativo from '../ApunteLab/DiagramaFlujoComparativo'
+import SimuladorPasos from '../ApunteLab/SimuladorPasos'
+import { preguntasRepaso } from '../ApunteLab/preguntasApunte'
 import QuizApunte from '../SimuladorFind/QuizApunte'
+import LiveExamples from '../AdvancedGame/LiveExamples'
 
 import SimuladorFindDiagrama from '../SimuladorFind/SimuladorFindDiagrama' // <-- NUEVA IMPORTACIÓN
 
@@ -47,7 +23,6 @@ import EditorEstructura from '../Estructuras/EditorEstructura'
 import BugsEstructura from '../Estructuras/BugsEstructura'
 import ArbolRelacion from '../Estructuras/ArbolRelacion'
 import DiagramaAnalogia from '../Estructuras/DiagramaAnalogia'
-import QuizReto from '../Estructuras/QuizReto'
 import SimuladorEvento from '../Estructuras/SimuladorEvento'
 
 import DiagramaMetodo from '../SimuladorMetodos/DiagramaMetodo'
@@ -60,150 +35,7 @@ import QuizMetodo from '../SimuladorMetodos/QuizMetodo'
 import JuegosEmbebidos from '../SimuladorMetodos/juegos/JuegosEmbebidos'
 import { JUEGOS_APUNTES } from '../SimuladorMetodos/juegosApuntes'
 import { ARRAY_METHOD_IDS } from '../SimuladorMetodos/metodosMeta'
-import { METODOS_ARRAYS } from '../../data/carreras'
 
-
-/* Claves de simulador que este componente sabe renderizar. */
-const SIMULADORES_CONOCIDOS = new Set([
-  'mutador',
-  'utilidad',
-  'string',
-  'numero',
-  'fecha',
-  'json',
-  'temporizador',
-  'promesa',
-  'webapi',
-  'history',
-  'performance',
-  'notification',
-  'push',
-  'filereader',
-  'fullscreen',
-  'share',
-  'clipboard',
-  'cookie',
-  'dom',
-  'eventos',
-  'dialogos',
-  'media',
-  'geo',
-  'math',
-  'intl',
-  'storage',
-  'estilos',
-  'voz',
-  'medios',
-  'red',
-  'reduce-lab',
-  'fisica',
-])
-
-/* Elige el simulador según el campo `simulador` del método.
-   `simuladores` permite inyectar simuladores propios desde otras secciones. */
-function Simulador({ metodo, simuladores = {} }) {
-  
-  const IDS_BUSQUEDA = new Set(
-    METODOS_ARRAYS.flatMap((g) => g.metodos.map((m) => m.id))
-  )
-  const Propio = simuladores[metodo.simulador]
-
-  if (Propio) return <Propio key={metodo.id} metodoId={metodo.id} />
-
-  switch (metodo.simulador) {
-    case 'mutador':
-      return <SimuladorMutador key={metodo.id} metodoId={metodo.id} />
-    case 'utilidad':
-      return <SimuladorUtilidad key={metodo.id} metodoId={metodo.id} />
-    case 'string':
-      return <SimuladorString key={metodo.id} metodoId={metodo.id} />
-    case 'numero':
-      return <SimuladorNumero key={metodo.id} metodoId={metodo.id} />
-    case 'fecha':
-      return <SimuladorFecha key={metodo.id} metodoId={metodo.id} />
-    case 'json':
-      return <SimuladorJSON key={metodo.id} metodoId={metodo.id} />
-    case 'temporizador':
-      return <SimuladorTemporizador key={metodo.id} metodoId={metodo.id} />
-    case 'promesa':
-      return <SimuladorPromesa key={metodo.id} metodoId={metodo.id} />
-    case 'webapi':
-      return <SimuladorWebAPI key={metodo.id} metodoId={metodo.id} />
-    case 'history':
-      return <SimuladorHistorial key={metodo.id} metodoId={metodo.id} />
-    case 'performance':
-      return <SimuladorPerformance key={metodo.id} metodoId={metodo.id} />
-    case 'notification':
-    case 'push':
-      return <SimuladorNotificaciones key={metodo.id} metodoId={metodo.id} />
-    case 'filereader':
-      return <SimuladorFileReader key={metodo.id} metodoId={metodo.id} />
-    case 'fullscreen':
-      return <SimuladorFullscreen key={metodo.id} metodoId={metodo.id} />
-    case 'share':
-    case 'clipboard':
-    case 'cookie':
-      return <SimuladorNavegador key={metodo.id} metodoId={metodo.id} />
-    case 'dom':
-      return <SimuladorDOM key={metodo.id} metodoId={metodo.id} />
-    case 'eventos':
-      return <SimuladorEventos key={metodo.id} metodoId={metodo.id} />
-    case 'dialogos':
-      return <SimuladorDialogos key={metodo.id} metodoId={metodo.id} />
-    case 'media':
-      return <SimuladorMedia key={metodo.id} metodoId={metodo.id} />
-    case 'geo':
-      return <SimuladorGeo key={metodo.id} metodoId={metodo.id} />
-    case 'math':
-      return <SimuladorMath key={metodo.id} metodoId={metodo.id} />
-    case 'intl':
-      return <SimuladorIntl key={metodo.id} metodoId={metodo.id} />
-    case 'storage':
-      return <SimuladorStorage key={metodo.id} metodoId={metodo.id} />
-    case 'estilos':
-      return <SimuladorEstilos key={metodo.id} metodoId={metodo.id} />
-    case 'voz':
-      return <SimuladorVoz key={metodo.id} metodoId={metodo.id} />
-    case 'medios':
-      return <SimuladorMedios key={metodo.id} metodoId={metodo.id} />
-    case 'red':
-      return <SimuladorRed key={metodo.id} metodoId={metodo.id} />
-   case 'reduce-lab':
-      return <ReduceLab key={metodo.id} />
-
-    case "fisica" :
-        return null
-    default:
-      return IDS_BUSQUEDA.has(metodo.id)
-        ? <SimuladorBusqueda key={metodo.id} metodoId={metodo.id} />
-        : null
-  }
-}
-
-/* Prepara el banco de preguntas para el Quiz de repaso activo.
-   Añade pistas y explicaciones cuando el apunte no las trae. */
-const escaparHtml = (texto) =>
-  String(texto)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-
-const preguntasRepaso = (metodo) =>
-  (metodo.quiz ?? []).map((pregunta) => {
-    const correcta = pregunta.opciones?.[pregunta.correcta] ?? ''
-    return {
-      ...pregunta,
-      pista:
-        pregunta.pista ??
-        `Repasa «¿Qué es?» y «¿Cómo funciona?» de ${metodo.titulo ?? 'este apunte'}.`,
-      explicacionOk:
-        pregunta.explicacionOk ??
-        `<p>✅ Correcto: <strong>${escaparHtml(correcta)}</strong>.</p>`,
-      explicacionFail:
-        pregunta.explicacionFail ??
-        `<p>❌ La respuesta correcta es <strong>${escaparHtml(correcta)}</strong>. Vuelve al apunte y contrasta la idea antes de reintentar.</p>`,
-    }
-  })
 
 /* ---------- Texto con **negrita**, *cursiva* y `código` ---------- */
 export function Inline({ text }) {
@@ -292,18 +124,13 @@ export function Quiz({ preguntas }) {
   )
 }
 
-export default function MetodoDoc({ metodo, onBack, simuladores }) {
+export default function MetodoDoc({ metodo, onBack }) {
   const esFisica = metodo.curso === 'cinematica'
   const esMetodoArray = ARRAY_METHOD_IDS.has(metodo.id) && metodo.id !== 'find'
   const esEstructura = metodo.categoria === 'Palabras Reservadas y Estructuras'
   const esEvento = Boolean(metodo.evento)
 
-  const conLaboratorio = esEstructura || esEvento
-  const tieneSimulador = Boolean(
-    metodo.simulador &&
-      (simuladores?.[metodo.simulador] ||
-        SIMULADORES_CONOCIDOS.has(metodo.simulador)),
-  )
+  const preguntasQuiz = esMetodoArray ? [] : preguntasRepaso(metodo)
 
   return (
     <article className="notion-page detail-page">
@@ -322,46 +149,44 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
       </div>
 
       <div className="doc-grid">
+        {/* 1. Tarjetas superiores: Definición / ¿Qué es? / ¿Para qué sirve? */}
         <div className="doc-triple">
           <div className="doc-card"><h3>📝 Definición</h3><Contenido data={metodo.definicion} /></div>
           <div className="doc-card"><h3>🧠 ¿Qué es?</h3><Contenido data={metodo.queEs} /></div>
           <div className="doc-card"><h3>🎯 ¿Para qué sirve?</h3><Contenido data={metodo.paraQueSirve} /></div>
         </div>
 
-       {esMetodoArray ? (
-         <div
-           className="doc-card doc-card--full"
-           style={{ padding: 0, background: 'transparent', border: 'none' }}
-         >
-           <DiagramaMetodo key={`diagrama-${metodo.id}`} metodo={metodo} />
-         </div>
-       ) : metodo.id === 'find' ? (
+        {/* 2. Diagrama interactivo de «¿Cómo funciona?» */}
+        {esMetodoArray ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <DiagramaMetodo key={`diagrama-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : metodo.id === 'find' ? (
           <div
-             className="doc-card doc-card--full" 
+            className="doc-card doc-card--full"
             style={{ padding: 0, background: 'transparent', border: 'none', gridColumn: '1 / -1', width: '100%' }}
-          
           >
             <SimuladorFindDiagrama />
           </div>
         ) : (
-          <>
-            <div className="doc-card">
-              <h3>⚙️ ¿Cómo funciona?</h3>
-              <Lista items={metodo.comoFunciona} ordenada={!metodo.comoFuncionaSinNumerar} />
-            </div>
-            {esEstructura && metodo.demo && (
-              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-                <TrazaEstructura key={`traza-${metodo.id}`} metodo={metodo} />
-              </div>
-            )}
-            {esEvento && (
-              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-                <SimuladorEvento key={`evento-${metodo.id}`} metodo={metodo} />
-              </div>
-            )}
-          </>
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <DiagramaComoFunciona key={`como-funciona-${metodo.id}`} metodo={metodo} />
+          </div>
         )}
 
+        {esEstructura && metodo.demo && (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <TrazaEstructura key={`traza-${metodo.id}`} metodo={metodo} />
+          </div>
+        )}
+
+        {esEvento && (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <SimuladorEvento key={`evento-${metodo.id}`} metodo={metodo} />
+          </div>
+        )}
+
+        {/* 3. Sintaxis / Estructura + simulador visual paso a paso */}
         <div className="doc-card doc-card--full">
           <h3>📝 Sintaxis / Estructura</h3>
           {metodo.sintaxis?.length ? (
@@ -384,66 +209,56 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
           )}
         </div>
 
+        {esMetodoArray ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <SimuladorMetodo key={`simulador-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : !esFisica ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <SimuladorPasos key={`simulador-pasos-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : null}
+
         {esEstructura && metodo.scope && (
           <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
             <ScopeHoisting key={`scope-${metodo.id}`} metodo={metodo} />
           </div>
         )}
 
-        {esMetodoArray && (
-          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-            <SimuladorMetodo key={`simulador-${metodo.id}`} metodo={metodo} />
-          </div>
-        )}
-
+        {/* 4. Entorno de Pruebas */}
         {esMetodoArray ? (
-          <>
-            <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none', marginTop: '24px' }}>
-              <EntornoPruebaMetodo key={`entorno-${metodo.id}`} metodo={metodo} />
-            </div>
-            <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-              <MisionMetodo key={`mision-${metodo.id}`} metodo={metodo} />
-            </div>
-            <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-              <SandboxMetodo key={`sandbox-${metodo.id}`} metodo={metodo} />
-            </div>
-          </>
-        ) : (
-          <>
-            {!conLaboratorio && !esFisica && (
-              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none', marginTop: '24px' }}>
-                {tieneSimulador ? (
-                  <Simulador metodo={metodo} simuladores={simuladores} />
-                ) : (
-                  <EntornoApunte
-                    key={`simulador-apunte-${metodo.id}`}
-                    metodo={metodo}
-                    modo="simulador"
-                  />
-                )}
-              </div>
-            )}
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none', marginTop: '24px' }}>
+            <EntornoPruebaMetodo key={`entorno-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : !esFisica ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none', marginTop: '24px' }}>
+            <EntornoApunte key={`entorno-apunte-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : null}
 
-            {!conLaboratorio && !esFisica && tieneSimulador && (
-              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-                <EntornoApunte key={`entorno-apunte-${metodo.id}`} metodo={metodo} />
-              </div>
-            )}
+        {/* 5. Misión #1 */}
+        {esMetodoArray ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <MisionMetodo key={`mision-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : !esFisica ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <MisionApunte key={`mision-apunte-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : null}
 
-            {!conLaboratorio && !esFisica && (
-              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-                <MisionApunte key={`mision-apunte-${metodo.id}`} metodo={metodo} />
-              </div>
-            )}
+        {/* 6. Ejemplos vivos PRO */}
+        {esMetodoArray ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <SandboxMetodo key={`sandbox-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : !esFisica ? (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <LiveExamples key={`live-${metodo.id}`} metodo={metodo} />
+          </div>
+        ) : null}
 
-            {ADVANCED_GAME_IDS.has(metodo.id) && (
-              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-                <AdvancedGame key={`game-${metodo.id}`} metodoId={metodo.id} />
-              </div>
-            )}
-          </>
-        )}
-
+        {/* 7. Ejemplos de código + errores + casos de uso + relación */}
         <div className="doc-card doc-card--full">
           <h3>💡 Ejemplos</h3>
           {metodo.ejemplos?.length ? (
@@ -459,7 +274,7 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
           ) : (
             <p>
               Este apunte no incluye ejemplos escritos aparte. Usa el Entorno de
-              Pruebas y los Ejemplos vivos PRO para experimentar con el código.
+              Pruebas para experimentar con el código.
             </p>
           )}
         </div>
@@ -482,6 +297,7 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
 
         <div className="doc-card"><h3>💼 Casos de uso</h3><Lista items={metodo.casos} /></div>
 
+        {/* 8. Relación + Diagrama de Flujo Comparativo (pestañas, Simular Flujo y Código del Método) */}
         {esMetodoArray ? (
           <div className="doc-card doc-card--full" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
@@ -494,14 +310,25 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
             />
           </div>
         ) : (
-          <>
-            <div className="doc-card"><h3>🧩 Relación con otros conceptos</h3><Lista items={metodo.relacion} /></div>
+          <div className="doc-card doc-card--full" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <div>
+              <h3>🧩 Relación con otros conceptos</h3>
+              <Lista items={metodo.relacion} />
+            </div>
+            <DiagramaFlujoComparativo
+              key={`comparativo-${metodo.id}`}
+              metodo={metodo}
+            />
             {metodo.relacionArbol && (
-              <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-                <ArbolRelacion key={`arbol-${metodo.id}`} metodo={metodo} />
-              </div>
+              <ArbolRelacion key={`arbol-${metodo.id}`} metodo={metodo} />
             )}
-          </>
+          </div>
+        )}
+
+        {ADVANCED_GAME_IDS.has(metodo.id) && (
+          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
+            <AdvancedGame key={`game-${metodo.id}`} metodoId={metodo.id} />
+          </div>
         )}
 
         {JUEGOS_APUNTES[metodo.id]?.map((Juego, i) => (
@@ -536,32 +363,21 @@ export default function MetodoDoc({ metodo, onBack, simuladores }) {
           </div>
         )}
 
+        {/* 9. Quiz: Repaso Activo (11 preguntas, A/B/C/D y Ver Pista) */}
         {esMetodoArray ? (
           <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
             <QuizMetodo key={`quiz-${metodo.id}`} metodo={metodo} />
           </div>
-        ) : conLaboratorio ? (
-          <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
-            <QuizReto key={`quiz-reto-${metodo.id}`} metodo={metodo} />
-          </div>
-        ) : metodo.quiz?.length ? (
+        ) : (
           <div className="doc-card doc-card--full" style={{ padding: 0, background: 'transparent', border: 'none' }}>
             <QuizApunte
               key={`quiz-apunte-${metodo.id}`}
-              preguntas={preguntasRepaso(metodo)}
+              preguntas={preguntasQuiz}
               titulo="🚀 Quiz: Repaso Activo"
-              subtitulo={`${metodo.quiz.length} preguntas con pista y explicación de cada respuesta.`}
+              subtitulo={`${preguntasQuiz.length} preguntas con opciones A/B/C/D, pista y explicación.`}
               mensajePerfecto={`¡Perfecto! Dominas ${metodo.titulo}.`}
               mensajeBueno={`Buen intento. Repasa ${metodo.titulo} y vuelve a probar.`}
             />
-          </div>
-        ) : (
-          <div className="doc-card doc-card--full">
-            <h3>🚀 Quiz: Repaso Activo</h3>
-            <p>
-              Este apunte todavía no tiene preguntas de repaso. Usa la Misión #1
-              y los Ejemplos vivos PRO para practicar.
-            </p>
           </div>
         )}
 

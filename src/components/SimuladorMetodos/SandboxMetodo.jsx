@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import CodeEditor from '../CodeBlock/CodeEditor';
 import {
   escapeHtml,
   formatValue,
@@ -57,8 +58,6 @@ export default function SandboxMetodo({ metodo }) {
   const [stepTarget, setStepTarget] = useState('');
   const [simulationState, setSimulationState] = useState(null);
 
-  const textareaRef = useRef(null);
-  const cmInstance = useRef(null);
   const consoleBodyRef = useRef(null);
   const workspaceRef = useRef(null);
 
@@ -73,23 +72,6 @@ export default function SandboxMetodo({ metodo }) {
     });
     return unicos.length > 0 ? unicos : [1, 2, 3, 4, 5];
   }, [demo.array]);
-
-  /* Inicializar CodeMirror */
-  useEffect(() => {
-    if (!window.CodeMirror) return;
-    if (textareaRef.current && !cmInstance.current) {
-      cmInstance.current = window.CodeMirror.fromTextArea(textareaRef.current, {
-        mode: 'javascript',
-        theme: 'dracula',
-        lineNumbers: true,
-        indentUnit: 4,
-        lineWrapping: true,
-      });
-      cmInstance.current.setValue(codigoInicial);
-      cmInstance.current.on('change', (cm) => setCode(cm.getValue()));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   useEffect(() => {
     if (consoleBodyRef.current) {
@@ -223,9 +205,7 @@ export default function SandboxMetodo({ metodo }) {
     }
     clearConsole();
 
-    const source = cmInstance.current
-      ? cmInstance.current.getValue()
-      : textareaRef.current?.value ?? code;
+    const source = code;
 
     const outputLogs = [];
     const traceSteps = [];
@@ -548,7 +528,14 @@ export default function SandboxMetodo({ metodo }) {
               <span>ejemplo.js</span>
             </div>
             <div className="sp-editor-container">
-              <textarea ref={textareaRef} defaultValue={codigoInicial} />
+              <CodeEditor
+                value={code}
+                onChange={setCode}
+                onRun={runCode}
+                readOnly={!!simulationState}
+                className="code-editor--fill"
+                ariaLabel={`Editor de ${metodo.titulo}`}
+              />
             </div>
             <div className="sp-editor-footer">
               <button className="sp-btn-run" onClick={runCode} disabled={!!simulationState}>

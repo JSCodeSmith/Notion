@@ -95,7 +95,7 @@ export default function QuizApunte({
 
       {!respondida && (
         <button className="hint-btn" onClick={() => setMostrarPista(!mostrarPista)}>
-          💡 {mostrarPista ? 'Ocultar pista' : 'Ver pista'}
+          💡 {mostrarPista ? 'Ocultar Pista' : 'Ver Pista'}
         </button>
       )}
 

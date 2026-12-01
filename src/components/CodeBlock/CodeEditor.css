@@ -1,0 +1,79 @@
+/* Editor de código resaltado: <pre> tokenizado + <textarea> transparente.
+   Comparte la paleta .tk-* de CodeBlock.css. */
+
+.code-editor {
+  position: relative;
+  height: var(--code-editor-min, 180px);
+  min-height: var(--code-editor-min, 180px);
+  background: #0a0a0b;
+  border: 1px solid #2e2e2e;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: var(--font-mono, ui-monospace, "Fira Code", monospace);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #e0e0e0;
+  tab-size: 2;
+}
+
+.code-editor--fill {
+  height: 100%;
+  min-height: 0;
+}
+
+.code-editor__highlight,
+.code-editor__input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  tab-size: inherit;
+  white-space: pre;
+  overflow: auto;
+}
+
+.code-editor__highlight {
+  pointer-events: none;
+  background: transparent;
+  color: #e0e0e0;
+  scrollbar-width: none;
+}
+
+.code-editor__highlight::-webkit-scrollbar {
+  display: none;
+}
+
+.code-editor__highlight code {
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+
+.code-editor__input {
+  z-index: 1;
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #e6edf3;
+}
+
+.code-editor__input::selection {
+  background: rgba(88, 166, 255, 0.35);
+}
+
+.code-editor__input:read-only {
+  cursor: default;
+}
+
+.code-editor:focus-within {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+}

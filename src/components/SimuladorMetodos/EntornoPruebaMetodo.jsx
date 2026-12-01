@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import CodeEditor from '../CodeBlock/CodeEditor';
 import '../SimuladorFind/LabFind.css';
 import { formatValue } from '../SimuladorFind/findTrace';
 import { ejecutarDemo, formatearResultado } from './ejecutarMetodo';
@@ -306,19 +307,13 @@ export default function EntornoPruebaMetodo({ metodo }) {
           </div>
 
           <div className="lab-code-block">
-            <textarea
-              className="lab-code-editor"
+            <CodeEditor
               value={codigo}
-              onChange={(e) => setCodigo(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                  e.preventDefault();
-                  ejecutarRef.current?.();
-                }
-              }}
-              disabled={corriendo}
-              spellCheck={false}
-              aria-label={`Editor de ${nombre}`}
+              onChange={setCodigo}
+              onRun={() => ejecutarRef.current?.()}
+              readOnly={corriendo}
+              minHeight={220}
+              ariaLabel={`Editor de ${nombre}`}
             />
             <div className="lab-code-hint">
               Puedes editar el código. Ctrl/Cmd + Enter para ejecutar.
