@@ -7,7 +7,11 @@ import {
   codigoInicial,
   elementosIniciales,
   etiquetaColeccion,
+  familiaDe,
+  familiaEtiqueta,
   paletaDe,
+  parametroDe,
+  planDeSimulacion,
   preludioDatos,
   tituloBuilder,
   valorTexto,
@@ -15,12 +19,6 @@ import {
 import "../SimuladorFind/SandboxPro.css";
 
 const TIMEOUT_MS = 4000;
-
-const coincide = (valor, objetivo) => {
-  const a = valorTexto(valor).toLowerCase();
-  const b = valorTexto(objetivo).toLowerCase();
-  return a === b || (b.length > 0 && a.includes(b));
-};
 
 export default function LiveExamples({ metodo, metodoId }) {
   const config = useMemo(() => {
@@ -30,10 +28,16 @@ export default function LiveExamples({ metodo, metodoId }) {
     const codigo = live?.codigo ?? codigoInicial(base);
     const elementos = elementosIniciales(base, categoria, codigo);
 
+    const familia = familiaDe(base);
+    const parametro = parametroDe(base, elementos);
+
     return {
       categoria,
       codigo,
       elementos,
+      familia,
+      familiaEtiqueta: familiaEtiqueta(familia),
+      parametro,
       etiqueta: live?.etiqueta ?? base.titulo ?? metodoId ?? "Ejemplo",
       titulo: live?.titulo ?? "Ejemplo del apunte",
       descripcion:
@@ -335,76 +339,58 @@ export default function LiveExamples({ metodo, metodoId }) {
       addLog("Añade elementos al constructor primero.", "error");
       return;
     }
-    setStepTarget(valorTexto(elementos[0]));
+    setStepTarget(config.parametro.valor ?? valorTexto(elementos[0]));
     setStepModalOpen(true);
   };
 
   const executeStepByStep = async () => {
-    if (!stepTarget.trim()) return;
     setStepModalOpen(false);
     clearConsole();
     addLog(
-      `<span class="sp-code-comment">// 👣 Iniciando simulación visual de ${escapeHtml(config.etiqueta)}</span>`,
+      `<span class="sp-code-comment">// 👣 Simulación paso a paso de ${escapeHtml(config.etiqueta)} · ${escapeHtml(config.familiaEtiqueta)}</span>`,
       "system",
     );
 
-    let encontrado = false;
+    const plan = planDeSimulacion(metodo ?? { id: metodoId }, {
+      elementos,
+      objetivo: stepTarget,
+      operador: "===",
+      categoria: config.categoria,
+    });
 
-    for (let i = 0; i < elementos.length; i += 1) {
-      setSimulationState({
-        index: i,
-        valor: valorTexto(elementos[i]),
-        target: stepTarget,
-        status: "evaluating",
-      });
-      await new Promise((r) => setTimeout(r, 700));
-
-      if (coincide(elementos[i], stepTarget)) {
-        setSimulationState({
-          index: i,
-          valor: valorTexto(elementos[i]),
-          target: stepTarget,
-          status: "success",
-        });
-        addLog(
-          `<span class="sp-code-index">[${i}]</span> <span class="sp-code-str">"${escapeHtml(
-            valorTexto(elementos[i]),
-          )}"</span> coincide con <span class="sp-code-str">"${escapeHtml(
-            stepTarget,
-          )}"</span> ➔ <span class="sp-code-success">TRUE</span>. Cortocircuito.`,
-          "success",
-        );
-        encontrado = true;
-        await new Promise((r) => setTimeout(r, 1200));
-        break;
-      }
+    for (const paso of plan.pasos) {
+      const indice = paso.indice ?? -1;
+      const valor = indice >= 0 ? paso.vista[indice] : plan.nombre;
+      const estado =
+        paso.tipo === "exito"
+          ? "success"
+          : paso.tipo === "fallo" || paso.tipo === "final"
+            ? "fail"
+            : "evaluating";
 
       setSimulationState({
-        index: i,
-        valor: valorTexto(elementos[i]),
+        index: indice,
+        valor,
         target: stepTarget,
-        status: "fail",
+        status: estado,
+        titulo: plan.familiaEtiqueta,
+        detalle: paso.mensaje,
+        vista: paso.vista,
+        estados: paso.estados,
       });
+
       addLog(
-        `<span class="sp-code-index">[${i}]</span> <span class="sp-code-str">"${escapeHtml(
-          valorTexto(elementos[i]),
-        )}"</span> no coincide con <span class="sp-code-str">"${escapeHtml(
-          stepTarget,
-        )}"</span> ➔ <span class="sp-code-error">FALSE</span>. Continúa.`,
-        "system",
+        `<span class="sp-code-comment">${escapeHtml(plan.familiaEtiqueta)}</span> ${paso.mensaje}`,
+        estado === "success" ? "success" : estado === "fail" ? "error" : "system",
       );
-      await new Promise((r) => setTimeout(r, 300));
+
+      await new Promise((r) => setTimeout(r, 900));
     }
 
-    if (!encontrado) {
-      addLog(
-        `<span class="sp-code-error">❌ Fin de la colección. No se encontró "${escapeHtml(
-          stepTarget,
-        )}".</span>`,
-        "error",
-      );
-    }
-
+    addLog(
+      `<span class="sp-code-success">${escapeHtml(plan.mensajeFinal.replace(/<[^>]+>/g, ""))}</span>`,
+      plan.ok ? "success" : "error",
+    );
     setSimulationState(null);
   };
 
@@ -546,6 +532,9 @@ export default function LiveExamples({ metodo, metodoId }) {
                 elementos.map((valor, indice) => {
                   const resaltado =
                     simulationState && simulationState.index === indice;
+                  const estadoPaso = simulationState?.estados?.[indice];
+                  const visible =
+                    simulationState?.vista?.[indice] ?? valorTexto(valor);
                   let chipClass = "sp-chip";
                   if (resaltado) {
                     if (simulationState.status === "success") {
@@ -555,6 +544,12 @@ export default function LiveExamples({ metodo, metodoId }) {
                     } else {
                       chipClass += " sp-chip-scanning";
                     }
+                  } else if (estadoPaso === "success") {
+                    chipClass += " sp-chip-success";
+                  } else if (estadoPaso === "discarded") {
+                    chipClass += " sp-chip-error";
+                  } else if (estadoPaso === "processed" || estadoPaso === "mutated") {
+                    chipClass += " sp-chip-processed";
                   }
 
                   return (
@@ -573,7 +568,7 @@ export default function LiveExamples({ metodo, metodoId }) {
                         className="sp-chip-emoji"
                         style={{ fontSize: "13px", fontFamily: "monospace" }}
                       >
-                        {valorTexto(valor)}
+                        {visible}
                       </span>
                       <button
                         className="sp-chip-close"
@@ -680,8 +675,11 @@ export default function LiveExamples({ metodo, metodoId }) {
       {stepModalOpen && (
         <div className="sp-modal-overlay">
           <div className="sp-modal">
-            <h3>👣 Simulador Paso a Paso</h3>
-            <p>¿Qué valor quieres seguir visualmente en el tablero?</p>
+            <h3>👣 {config.familiaEtiqueta} paso a paso</h3>
+            <p>
+              Valor de <code>{config.parametro.etiqueta}</code> para seguir la
+              lógica real de {config.etiqueta}.
+            </p>
             <input
               type="text"
               value={stepTarget}
@@ -710,28 +708,23 @@ export default function LiveExamples({ metodo, metodoId }) {
           <div className={`sp-sim-box sp-sim-${simulationState.status}`}>
             <div className="sp-sim-icon">
               {simulationState.status === "evaluating"
-                ? "🔍"
+                ? "⚙️"
                 : simulationState.status === "success"
-                  ? "🎉"
+                  ? "✅"
                   : "❌"}
             </div>
             <div className="sp-sim-content">
-              <div className="sp-sim-title">
-                {simulationState.status === "evaluating"
-                  ? "Evaluando elemento..."
-                  : simulationState.status === "success"
-                    ? "¡Encontrado!"
-                    : "Descartado"}
-              </div>
+              <div className="sp-sim-title">{simulationState.titulo}</div>
               <div className="sp-sim-code">
-                <span className="sp-sim-idx">[{simulationState.index}]</span>{" "}
-                {simulationState.valor} === {simulationState.target} ?
+                {simulationState.index >= 0 && (
+                  <span className="sp-sim-idx">[{simulationState.index}]</span>
+                )}{" "}
+                {simulationState.valor}
               </div>
-              {simulationState.status === "success" && (
-                <div className="sp-sim-sub">
-                  Se detiene la ejecución (Cortocircuito)
-                </div>
-              )}
+              <div
+                className="sp-sim-sub"
+                dangerouslySetInnerHTML={{ __html: simulationState.detalle }}
+              />
             </div>
           </div>
         </div>

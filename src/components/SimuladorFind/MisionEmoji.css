@@ -422,6 +422,19 @@
   background: var(--code-bg) !important;
 }
 
+/* Editor resaltado dentro del panel de la misión. */
+.editor-panel > .code-editor {
+  flex: 1;
+  min-height: 220px;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg, #0a0a0b);
+}
+
+.editor-panel > .code-editor:focus-within {
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.4);
+}
+
 /* Consola */
 .console-tabs {
   display: flex;

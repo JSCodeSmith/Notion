@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import CodeEditor from '../CodeBlock/CodeEditor';
 import { formatValue } from '../SimuladorFind/findTrace';
 import '../SimuladorFind/MisionEmoji.css';
 import { ejecutarDemo, formatearResultado } from './ejecutarMetodo';
@@ -21,21 +22,6 @@ const clonar = (valor) => {
 };
 
 const sinPrefijo = (nombre) => nombre.replace('Array.prototype.', '');
-
-const PISTA = {
-  busqueda:
-    'Recorre el array con calma y detente en cuanto la condición sea verdadera. Si nada cumple, el método devuelve su valor de fallo.',
-  transformacion:
-    'No cambies el array original: mira qué forma tiene la salida. ¿Es un array nuevo, un elemento o un valor calculado?',
-  mutador:
-    'El array se modifica en el sitio. Fíjate en lo que devuelve el método y en cómo queda el tablero después.',
-  reduccion:
-    'Sigue el acumulador elemento a elemento. El resultado final es el último valor que toma.',
-  iterador:
-    'El método no transforma el array: produce una secuencia o ejecuta un efecto por cada elemento.',
-  utilidad:
-    'No hay callback ni recorrido: se aplica un cálculo directo sobre la entrada.',
-};
 
 const leerValor = (texto) => {
   try {
@@ -69,12 +55,9 @@ export default function MisionMetodo({ metodo }) {
   const [editingItem, setEditingItem] = useState(null);
   const [alertMsg, setAlertMsg] = useState(null);
   const [codeDirty, setCodeDirty] = useState(false);
+  const [codigoEditado, setCodigoEditado] = useState(null);
 
-  const editorRef = useRef(null);
-  const cmInstance = useRef(null);
   const consoleLogsRef = useRef(null);
-  const isProgrammaticChangeRef = useRef(false);
-  const runCodeRef = useRef(null);
 
   /* Código real del método, con el array actual del tablero. */
   const buildEditorCode = useCallback(() => {
@@ -83,42 +66,8 @@ export default function MisionMetodo({ metodo }) {
     return `const array = [${valores}];\n\n// ${corto}\n${cuerpo}\nreturn resultado;\n`;
   }, [items, demo.code, corto]);
 
-  const writeEditorCode = useCallback(() => {
-    const code = buildEditorCode();
-    if (cmInstance.current) {
-      isProgrammaticChangeRef.current = true;
-      cmInstance.current.setValue(code);
-      isProgrammaticChangeRef.current = false;
-    } else if (editorRef.current) {
-      editorRef.current.value = code;
-    }
-  }, [buildEditorCode]);
-
-  const updateEditorCode = useCallback(() => {
-    writeEditorCode();
-    setCodeDirty(false);
-  }, [writeEditorCode]);
-
-  useEffect(() => {
-    if (!window.CodeMirror) return;
-    if (editorRef.current && !cmInstance.current) {
-      cmInstance.current = window.CodeMirror.fromTextArea(editorRef.current, {
-        mode: 'javascript',
-        theme: 'dracula',
-        lineNumbers: true,
-        indentUnit: 4,
-        lineWrapping: true,
-      });
-      cmInstance.current.on('change', () => {
-        if (!isProgrammaticChangeRef.current) setCodeDirty(true);
-      });
-      cmInstance.current.setOption('extraKeys', {
-        'Ctrl-Enter': () => runCodeRef.current?.(),
-        'Cmd-Enter': () => runCodeRef.current?.(),
-      });
-      updateEditorCode();
-    }
-  }, [updateEditorCode]);
+  /* Si el usuario no ha editado, el código refleja siempre el tablero actual. */
+  const codigo = codigoEditado ?? buildEditorCode();
 
   useEffect(() => {
     if (consoleLogsRef.current) {
@@ -132,10 +81,6 @@ export default function MisionMetodo({ metodo }) {
       return () => clearTimeout(timer);
     }
   }, [alertMsg]);
-
-  useEffect(() => {
-    if (!codeDirty) writeEditorCode();
-  }, [codeDirty, writeEditorCode]);
 
   const logSystem = (text) =>
     setLogs((prev) => [...prev, { text, type: 'system' }]);
@@ -175,6 +120,7 @@ export default function MisionMetodo({ metodo }) {
       logSystem(`Elemento actualizado a: ${formatValue(valor)}`);
       setAlertMsg(`✅ Editado a: ${formatValue(valor)}`);
       setCodeDirty(false);
+      setCodigoEditado(null);
     }
     setEditingItem(null);
   };
@@ -188,6 +134,7 @@ export default function MisionMetodo({ metodo }) {
     copia.splice(Math.max(0, Math.min(nuevo, copia.length)), 0, movido);
     setItems(copia);
     setCodeDirty(false);
+    setCodigoEditado(null);
     logSystem(`Elemento movido a la posición [${nuevo}].`);
   };
 
@@ -200,6 +147,7 @@ export default function MisionMetodo({ metodo }) {
     }
     setItems(barajado);
     setCodeDirty(false);
+    setCodigoEditado(null);
     logSystem('Tablero mezclado. Los índices han cambiado.');
   };
 
@@ -232,6 +180,7 @@ export default function MisionMetodo({ metodo }) {
       nuevo.splice(targetIndex, 0, movido);
       setItems(nuevo);
       setCodeDirty(false);
+      setCodigoEditado(null);
       logSystem(`Elemento movido al índice [${targetIndex}].`);
       setAlertMsg(`🔀 Movido al índice [${targetIndex}]`);
     }
@@ -249,9 +198,7 @@ export default function MisionMetodo({ metodo }) {
     if (isExecuting) return;
     setIsExecuting(true);
 
-    const source = cmInstance.current
-      ? cmInstance.current.getValue()
-      : editorRef.current?.value ?? '';
+    const source = codigo;
 
     setLogs([]);
     setActiveTab('logs');
@@ -359,15 +306,17 @@ export default function MisionMetodo({ metodo }) {
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  useEffect(() => {
-    runCodeRef.current = runCode;
-  });
+  const restaurarSolucion = () => {
+    setCodigoEditado(null);
+    setCodeDirty(false);
+  };
 
   const reset = () => {
     setItems(clonar(inicial));
     setObjetivo(formatValue(inicial[0]));
     setLogs([]);
     setCodeDirty(false);
+    setCodigoEditado(null);
     setExecutionResult('undefined');
     setCardStates({});
     setActiveTab('logs');
@@ -558,14 +507,16 @@ export default function MisionMetodo({ metodo }) {
                 : 'Ctrl + Enter'}
             </span>
           </div>
-          <textarea
-            ref={editorRef}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                runCode();
-              }
+          <CodeEditor
+            value={codigo}
+            onChange={(valor) => {
+              setCodigoEditado(valor);
+              setCodeDirty(true);
             }}
+            onRun={runCode}
+            readOnly={isExecuting}
+            minHeight={260}
+            ariaLabel={`Editor de la misión de ${corto}`}
           />
         </div>
         <div className="panel console-panel">
@@ -627,7 +578,7 @@ export default function MisionMetodo({ metodo }) {
           <button className="btn btn-primary" onClick={runCode} disabled={isExecuting}>
             {isExecuting ? 'Ejecutando...' : '▶ Ejecutar código'}
           </button>
-          <button className="btn btn-secondary" onClick={updateEditorCode} disabled={isExecuting}>
+          <button className="btn btn-secondary" onClick={restaurarSolucion} disabled={isExecuting}>
             💡 Solución
           </button>
           <button className="btn btn-secondary" onClick={reset} disabled={isExecuting}>

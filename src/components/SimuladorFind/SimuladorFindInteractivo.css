@@ -46,6 +46,122 @@
   font-size: 14px;
 }
 
+/* Cabecera del simulador adaptativo: familia, método y contador de pasos. */
+.sfi-code-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sfi-family-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #3b82f655;
+  background: #3b82f61a;
+  color: #93c5fd;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.sfi-family-busqueda { border-color: #3b82f655; background: #3b82f61a; color: #93c5fd; }
+.sfi-family-transformacion { border-color: #a855f755; background: #a855f71a; color: #d8b4fe; }
+.sfi-family-reduccion { border-color: #f59e0b55; background: #f59e0b1a; color: #fcd34d; }
+.sfi-family-mutacion { border-color: #ef444455; background: #ef44441a; color: #fca5a5; }
+.sfi-family-lectura { border-color: #14b8a655; background: #14b8a61a; color: #5eead4; }
+.sfi-family-iteracion { border-color: #06b6d455; background: #06b6d41a; color: #67e8f9; }
+.sfi-family-proceso { border-color: #22c55e55; background: #22c55e1a; color: #86efac; }
+.sfi-family-estructura { border-color: #eab30855; background: #eab3081a; color: #fde047; }
+
+.sfi-code-method {
+  font-size: 12px;
+  font-weight: 700;
+  color: #e6edf3;
+}
+
+.sfi-code-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: #888;
+  font-family: "Consolas", monospace;
+}
+
+.sfi-static-value {
+  font-family: "Consolas", monospace;
+  font-size: 12px;
+  color: #d8b4fe;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #2d2d2d;
+  text-transform: lowercase;
+}
+
+.sfi-accumulator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 15px;
+  border-radius: 6px;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.sfi-accumulator-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fcd34d;
+}
+
+.sfi-accumulator code {
+  font-family: "Consolas", monospace;
+  font-size: 15px;
+  color: #fde68a;
+}
+
+/* Estados nuevos: elementos transformados y colección mutada. */
+.sfi-array-item.sfi-processed {
+  border-color: rgba(168, 85, 247, 0.7);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.22);
+}
+
+.sfi-array-item.sfi-mutated {
+  border-color: rgba(239, 68, 68, 0.75);
+  background-color: rgba(239, 68, 68, 0.08);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.25);
+}
+
+.sfi-array-item.sfi-coincide:not(.sfi-discarded) {
+  border-color: rgba(76, 175, 80, 0.55);
+}
+
+.sfi-value-original {
+  margin-top: 4px;
+  font-family: "Consolas", monospace;
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: #888;
+  word-break: break-word;
+}
+
+.sfi-condition {
+  margin-top: 5px;
+  font-family: "Consolas", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.sfi-condition.ok { color: #89d185; }
+.sfi-condition.no { color: #f48771; }
+
 .sfi-code-line {
   display: flex;
   gap: 10px;

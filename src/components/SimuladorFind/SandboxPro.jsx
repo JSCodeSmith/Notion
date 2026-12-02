@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import CodeEditor from '../CodeBlock/CodeEditor';
 import { instrumentFindCall, escapeHtml, formatValue } from './findTrace';
 import './SandboxPro.css';
 
@@ -31,22 +32,8 @@ export default function SandboxPro() {
   // Visual Simulation State (La alerta hermosa)
   const [simulationState, setSimulationState] = useState(null); 
 
-  const textareaRef = useRef(null);
-  const cmInstance = useRef(null);
   const consoleBodyRef = useRef(null);
   const workspaceRef = useRef(null);
-
-  // Initialize CodeMirror
-  useEffect(() => {
-    if (!window.CodeMirror) return;
-    if (textareaRef.current && !cmInstance.current) {
-      cmInstance.current = window.CodeMirror.fromTextArea(textareaRef.current, {
-        mode: "javascript", theme: "dracula", lineNumbers: true, indentUnit: 4, lineWrapping: true
-      });
-      cmInstance.current.setValue(DEFAULT_CODE);
-      cmInstance.current.on('change', (cm) => setCode(cm.getValue()));
-    }
-  }, []);
 
   // Auto-scroll suave
   useEffect(() => {
@@ -135,9 +122,7 @@ export default function SandboxPro() {
     if (array.length === 0) return addLog("El array está vacío.", "error");
     clearConsole();
 
-    const source = cmInstance.current
-      ? cmInstance.current.getValue()
-      : (textareaRef.current?.value ?? code);
+    const source = code;
 
     const outputLogs = [];
     const traceSteps = [];
@@ -355,7 +340,16 @@ export default function SandboxPro() {
               <div className="sp-dots"><div className="sp-dot r"></div><div className="sp-dot y"></div><div className="sp-dot g"></div></div>
               <span>ejemplo.js</span>
             </div>
-            <div className="sp-editor-container"><textarea ref={textareaRef} defaultValue={DEFAULT_CODE}></textarea></div>
+            <div className="sp-editor-container">
+              <CodeEditor
+                value={code}
+                onChange={setCode}
+                onRun={runCode}
+                readOnly={!!simulationState}
+                className="code-editor--fill"
+                ariaLabel="Editor del ejemplo de find"
+              />
+            </div>
             <div className="sp-editor-footer">
               <button className="sp-btn-run" onClick={runCode} disabled={!!simulationState}>▶ Ejecutar</button>
               <button className="sp-btn-action" onClick={startStepByStep} disabled={!!simulationState}>👣 Paso a Paso</button>

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import CodeBlock from '../CodeBlock/CodeBlock';
 import './SimuladorFindInteractivo.css';
 
 const USUARIOS_INICIALES = [
@@ -195,16 +196,10 @@ export default function SimuladorFindInteractivo() {
     <div className="sfi-container">
       {/* 1. Bloque de Código Dinámico */}
       <div className="sfi-code-panel">
-        <div className="sfi-code-line">
-          <span className="sfi-line-number">1</span>
-          <span className="sfi-syntax-comment">// Busca el primer usuario con el ID indicado</span>
-        </div>
-        <div className="sfi-code-line">
-          <span className="sfi-line-number">2</span>
-          <span>
-            <span className="sfi-syntax-keyword">const</span> resultado = usuarios.<span className="sfi-syntax-func">find</span>(u =&gt; u.id <span className="sfi-syntax-op">{operator}</span> <span className="sfi-syntax-val">{targetId}</span>);
-          </span>
-        </div>
+        <CodeBlock
+          code={`// Busca el primer usuario con el ID indicado
+const resultado = usuarios.find(u => u.id ${operator} ${targetId});`}
+        />
       </div>
 
       {/* 2. Barra de Controles */}
