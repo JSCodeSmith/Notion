@@ -17,6 +17,7 @@ import BpmnCasosUso from './bpmn/BpmnCasosUso'
 import { BPMN_QUIZ } from '../../data/bpmnQuiz'
 import { SIMULADORES_INNOVACION } from './simuladoresInnovacion'
 import { misionesDeNota } from './labMisiones'
+import ProcesoAdministrativo from './proceso/ProcesoAdministrativo'
 import './Negocios.css'
 
 const LARGO = 24
@@ -137,6 +138,19 @@ export default function NegocioDoc({ nota, onBack }) {
     : extras
   const misiones =
     misionesDeNota(nota.id).length + (nota.lab?.misiones.length ?? 0)
+
+  /* El apunte de Proceso Administrativo usa una página interactiva propia.
+     Se monta aquí para conservar la ruta y el botón de volver al curso. */
+  if (nota.id === 'proceso-administrativo') {
+    return (
+      <article className="notion-page detail-page negocio-doc negocio-doc--proceso">
+        <button type="button" className="notion-back-btn" onClick={onBack}>
+          ← Volver al curso
+        </button>
+        <ProcesoAdministrativo />
+      </article>
+    )
+  }
 
   if (labAbierto) {
     return <NegociosLab nota={nota} onCerrar={() => setLabAbierto(false)} />

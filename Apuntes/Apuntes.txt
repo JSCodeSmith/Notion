@@ -1,0 +1,114 @@
+# PROMPT AVANZADO PARA OPENCODE — REACT CON ANIMACIONES, FLUJOS E INTERACTIVIDAD REAL — PROCESO ADMINISTRATIVO
+
+## ROL Y OBJETIVO
+Actúa como desarrollador front-end senior en React.
+Crea un proyecto React que replique y supere el apunte de Notion del PDF, pero que funcione de verdad.
+No es una ilustración. Cada animación, flujo, simulador, laboratorio y quiz debe funcionar con estado real de React.
+Si algo se ve clicable, debe responder. Si algo se ve animado, debe animarse con código.
+
+## STACK OBLIGATORIO — REACT CON ANIMACIONES
+- Vite + React 18 + JavaScript.
+- Instalar: npm install framer-motion
+- Sin Next.js, sin imágenes externas. Solo React + framer-motion + CSS puro.
+- Estructura:
+  src/App.jsx
+  src/main.jsx
+  src/index.css
+  src/data/content.js
+  src/components/Header.jsx
+  src/components/Cycle.jsx
+  src/components/FlowDiagram.jsx
+  src/components/ParaQueSirve.jsx
+  src/components/KpiDashboard.jsx
+  src/components/SmartTable.jsx
+  src/components/LinearProgramming.jsx
+  src/components/HistoryBook.jsx
+  src/components/Cases.jsx
+  src/components/RelationshipMap.jsx
+  src/components/DetailStages.jsx
+  src/components/Examples.jsx
+  src/components/Lab.jsx
+  src/components/Quiz.jsx
+  src/components/Footer.jsx
+- Estado con useState, useEffect, useRef. Prohibido document.querySelector o manipulación directa del DOM. Todo cambio visual viene de estado y de props.
+- Animaciones con framer-motion: motion.div, AnimatePresence, layout, whileHover, whileTap, variants con staggerChildren. Más CSS keyframes para líneas con dash animado y token con pulso.
+- Persistencia con localStorage para XP, rango, progreso del laboratorio y aciertos del quiz.
+
+## ESTILOS EXACTOS — COMO EN EL PDF
+- Fondo página: #1a1a1a, fondo tarjetas: #262626, borde: #3a3a3a, border-radius 12px
+- Texto principal: #ffffff, secundario: #b0b0b0
+- Títulos: #ffffff, acentos: #5aa9ff
+- Botón principal: fondo #4a90e2, degradado a #7b5cff en hover, texto blanco, border-radius 8px
+- Botón laboratorio: fondo #8b5cf6 morado, como en el PDF
+- Colores por fase, usar en TODOS los componentes:
+  Planificación: #4a90e2 azul
+  Organización: #2ecc71 verde
+  Dirección: #9b59b6 morado
+  Control: #e67e22 naranja
+- Cuello de botella: #e74c3c rojo
+- Tipografía: Inter, Segoe UI, system-ui. Título 32px bold, sección 22px bold, texto 15px, line-height 1.6
+- Animaciones globales en index.css: @keyframes dashMove para flechas, @keyframes pulse para token, @keyframes fadeUp para entrada de tarjetas.
+
+## CONTENIDO EXACTO DEL PDF — NO INVENTAR
+Usar todo este contenido textual del apunte:
+- Definición: El proceso administrativo es un conjunto de etapas o fases interrelacionadas que conforman el ciclo de la administración.
+- ¿Qué es?: Consiste en la planificación, organización, dirección y control de los recursos para lograr objetivos organizacionales de manera eficiente y eficaz. Sus principales características: Dinámico y continuo, Se aplica a todas las organizaciones, Se basa en la toma de decisiones, Se puede evaluar y mejorar, Funciona como ciclo.
+- ¿Para qué sirve?: Servir para coordinar esfuerzos, Alcanzar objetivos, Optimizar recursos, Tomar decisiones.
+- Historia: Henri Fayol (1841-1925). Publica en 1916 Administration Industrielle et Générale. Funciones originales: prever, organizar, mandar, coordinar, controlar. Frase célebre: Administrar es prever, organizar, mandar, coordinar y controlar.
+- Fuente: Fayol 1916, Koontz y Weihrich 2010, Robbins y Coulter 2018, Mintzberg 1973, Drucker 1954, Deming 1986.
+
+## 1. COMPONENTE Cycle.jsx + FlowDiagram.jsx — ANIMACIÓN Y FLUJO
+- Ciclo circular SVG con 4 nodos. Flechas con stroke-dasharray animado con CSS dashMove, que se mueven continuamente.
+- Token: círculo blanco con pulso que recorre el ciclo con framer-motion. Botón "Recorrer ciclo" inicia animación con setInterval y useState faseActiva. Botón "Pausar" la detiene.
+- Al hacer clic en un nodo, con AnimatePresence se despliega su ficha con animación fadeUp: definición, pregunta guía, producto, error típico.
+- FlowDiagram: Flujo PLANEACIÓN ¿Qué? ¿Cómo? ¿Cuándo? -> ORGANIZACIÓN ¿Quién? ¿Dónde? -> DIRECCIÓN ¿Cómo se ejecuta? -> CONTROL ¿Se cumplió? ¿Cómo mejorar? -> RETROALIMENTACIÓN CONTINUA. Cada caja con whileHover scale 1.03 y borde de color de fase. Flechas animadas con dashMove.
+- Funciones por fase debajo del flujo, con entrada escalonada staggerChildren.
+
+## 2. COMPONENTE ParaQueSirve.jsx + KpiDashboard + SmartTable + LinearProgramming
+- Medir desempeño: Dashboard de KPIs con selector Farmacia, Deportes, Restaurante, 【entity-Coca-Cola¦canonical_name=Coca-Cola】. Cada empresa con mini diagrama animado y 3 KPIs con barras animadas con motion.div animate width. Sliders con useState cambian los valores y las barras se animan.
+- Alcanzar objetivos: Tabla SMART editable con useState. Cada fila con meta SMART e indicador que se actualiza al editar.
+- Optimizar recursos: LinearProgramming con sliders para coeficientes 3,4 y límites 100,80. Función pura solveLP() por enumeración de vértices. Mostrar x=40, y=20, Beneficio=200 como valor inicial, con gráfico SVG de restricciones que se redibuja al mover sliders, con punto óptimo animado.
+
+## 3. COMPONENTE Cases.jsx — SIMULACIONES CON FLUJO
+Pestañas con AnimatePresence para 5 casos, cada uno con flujo animado:
+- Gestión de proyectos: Timeline Inicio, Planificación, Ejecución, Monitoreo, Cierre. Checklist clicable, barra de avance animada, no avanza sin completar anterior.
+- Expansión internacional: Selector país Perú, México, España, Brasil, Chile. Panel PESTEL con 6 tarjetas animadas, Tendencias por país, KPI Dashboard con barras animadas.
+- Lanzamiento de producto, Reestructuración, Crisis empresarial: cada uno con 4 fases, controles con useState y resultado calculado.
+
+## 4. COMPONENTE RelationshipMap.jsx — MAPA ANIMADO
+Mapa estrella SVG. Nodo central Proceso Administrativo. 6 nodos alrededor: Teoría General, Ciclo PDCA, APO, Gerencia de Proyectos, Gestión por Competencias, Lean Management. Líneas SVG con animación dashMove. Al hacer clic, el nodo se agranda con layout y se abre panel lateral con definición y relación exacta, con AnimatePresence.
+
+## 5. COMPONENTE DetailStages.jsx — 57 PUNTOS
+Acordeón animado con AnimatePresence height auto. 4 tarjetas expandibles con contenido exacto del PDF:
+- Planeación: Misión y Visión, Objetivos SMART, Estrategias, Políticas, Procedimientos, Presupuestos. Tipos Estratégica 3-5 años, Táctica 1-2 años, Operativa días/meses.
+- Organización: Estructura, División del Trabajo, Delegación, Coordinación, Asignación de Recursos. Tipos Funcional, Divisional, Matricial, Horizontal.
+- Dirección: Liderazgo, Motivación, Comunicación, Delegación, Toma de Decisiones, Gestión de Conflictos. Estilos Autocrático, Democrático, Laissez-Faire, Situacional.
+- Control: Estándares, Medir, Comparar, Corregir, Retroalimentación. Tipos Preliminar, Concurrente, Posterior.
+Cada tipo con ejemplo y contexto del PDF.
+
+## 6. COMPONENTE Examples.jsx
+Dos diagramas verticales animados con pasos numerados y flechas animadas:
+- Startup Tecnológica: lanzar app de finanzas en 6 meses.
+- Manufactura: producir 10000 unidades este trimestre.
+Cada paso clicable despliega detalle con animación. Debajo Notas personales completas del PDF: proceso cíclico, contexto, tecnología ERPs, habilidades técnicas humanas conceptuales, consejos, proceso ágil VUCA, factor ético.
+
+## 7. COMPONENTE Lab.jsx — LABORATORIO COMO EN EL PDF
+Tarjeta morada como en el PDF: "Laboratorio de este apunte. 3 misiones interactivas: emparejar conceptos, completar definiciones, clasificar y ordenar. Gana XP, sube de rango y guarda tu progreso." Botón "Abrir laboratorio".
+Misiones reales con useState y localStorage:
+- Misión 1 Emparejar: arrastrar o hacer clic para emparejar fase con definición. +20 XP por acierto.
+- Misión 2 Completar: completar definición con palabra faltante, con input y validación.
+- Misión 3 Clasificar y ordenar: ordenar tarjetas de actividades en Planeación, Organización, Dirección, Control.
+Barra de XP animada, rangos: Novato, Aprendiz, Experto, Maestro. Guardar progreso en localStorage.
+
+## 8. COMPONENTE Quiz.jsx — 3 PREGUNTAS CON EXPLICACIÓN
+Como en el PDF: "3 PREGUNTAS CON EXPLICACIÓN. Quiz Proceso Administrativo. Pregunta 1 de 3."
+Preguntas con opciones A, B, C, D, con estado seleccionado, botón Siguiente pregunta, contador Aciertos: 0. Al responder, mostrar explicación correcta con animación. Al final, mostrar resultado total y botón Reiniciar.
+Pregunta 1 ejemplo del PDF: Según tus apuntes, ¿qué describe mejor Proceso Administrativo? Opción C correcta: El proceso administrativo es un conjunto de etapas o fases interrelacionadas que conforman el ciclo de la administración. Distractores: KPI, Teoría Sociotécnica, OKR.
+Crear Pregunta 2 y 3 con el mismo formato, basadas en las 4 etapas y en Fayol, con distractores reales del apunte.
+
+## CRITERIOS DE CALIDAD — OBLIGATORIOS EN REACT
+- Sin lorem, sin botones falsos. Cada onClick cambia estado.
+- Animaciones en cada sección: entrada fadeUp, hover scale, flujo dashMove, token pulso, barras animadas, acordeón con AnimatePresence.
+- Botón Reiniciar en App.jsx que resetea XP, quiz y simuladores.
+- Código comentado por componente, en español.
+- Al final, entrega: lista de archivos, comando npm run dev y cómo probar cada animación, flujo, laboratorio y quiz paso a paso.

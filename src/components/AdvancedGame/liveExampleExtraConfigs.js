@@ -284,6 +284,9 @@ class NodoDOM {
     }
     return false;
   }
+  hasChildNodes() {
+    return this._hijos.length > 0;
+  }
   addEventListener(tipo, oyente) {
     const clave = String(tipo);
     if (!this._oyentes[clave]) this._oyentes[clave] = [];
@@ -1834,6 +1837,28 @@ return {
   texto: { nombre: nodoTexto.nodeName, tipo: nodoTexto.nodeType },
   esElemento: elemento.nodeType === 1,
   esTexto: nodoTexto.nodeType === 3,
+};`,
+  },
+
+  "dom-haschildnodes": {
+    titulo: "¿Tiene nodos hijos?",
+    descripcion:
+      "hasChildNodes() devuelve true si el nodo tiene al menos un nodo hijo. Cuenta elementos, textos y comentarios.",
+    prueba:
+      "La lista contiene emojis; un nodo recién creado está vacío y deja de estarlo al añadirle texto.",
+    entorno: ENTORNO_DOM_COMPLETO,
+    preludio: PRELUDIO_DOM_COMPLETO,
+    codigo: `const lista = document.getElementById("lista");
+const vacio = document.createElement("div");
+console.log("¿La lista tiene hijos?", lista.hasChildNodes());
+console.log("¿El div vacío tiene hijos?", vacio.hasChildNodes());
+vacio.append("Hola");
+console.log("¿Y ahora?", vacio.hasChildNodes());
+return {
+  lista: lista.hasChildNodes(),
+  vacioAntes: false,
+  vacioDespues: vacio.hasChildNodes(),
+  cantidad: lista.childNodes.length,
 };`,
   },
 
