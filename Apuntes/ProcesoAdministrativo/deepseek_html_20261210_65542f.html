@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flujo de Operación Administrativa</title>
+    
+    <!-- Fuentes que imitan la tipografía tech/condensada -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- VARIABLES GLOBALES --- */
+        :root {
+            --bg-dark: #05050a;
+            --bg-panel: #0a0b10;
+            
+            /* Colores Neón */
+            --c-cyan: #00f3ff;
+            --c-purple: #b026ff;
+            --c-pink: #ff0055;
+            --c-green: #39ff14;
+            --c-blue: #007bff;
+            
+            /* Textos */
+            --text-light: #ffffff;
+            --text-muted: #8b96a5;
+            
+            /* Fuentes */
+            --font-title: 'Orbitron', sans-serif;
+            --font-body: 'Chakra Petch', sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+            /* Patrón de fondo sutil */
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(0, 243, 255, 0.05) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .dashboard {
+            width: 100%;
+            max-width: 1300px;
+            position: relative;
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .top-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 6px 15px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .top-badge i {
+            color: var(--c-cyan);
+            font-size: 0.9rem;
+        }
+
+        h1 {
+            font-family: var(--font-title);
+            font-size: 4rem;
+            font-weight: 900;
+            line-height: 1.1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        h1 .white {
+            color: #fff;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        h1 .cyan {
+            color: var(--c-cyan);
+            text-shadow: 0 0 30px rgba(0, 243, 255, 0.6);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.3), transparent);
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+
+        .divider::after {
+            content: '◇';
+            position: absolute;
+            top: -12px;
+            color: var(--c-cyan);
+            background: var(--bg-dark);
+            padding: 0 10px;
+            font-size: 1.2rem;
+        }
+
+        /* --- SECCIÓN PRINCIPAL (FLUJO) --- */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            font-family: var(--font-title);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .section-header .line {
+            width: 4px;
+            height: 18px;
+            background: var(--c-cyan);
+            box-shadow: 0 0 10px var(--c-cyan);
+        }
+
+        .section-header span {
+            font-family: var(--font-body);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 400;
+            margin-left: 10px;
+        }
+
+        .flow-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            position: relative;
+            margin-bottom: 50px;
+            gap: 10px;
+        }
+
+        /* Tarjetas del flujo */
+        .flow-card {
+            flex: 1;
+            border: 1px solid;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: rgba(10, 11, 16, 0.8);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .flow-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Mitad superior de la tarjeta */
+        .card-top {
+            padding: 30px 15px 20px;
+            text-align: center;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+            position: relative;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+        }
+
+        /* Mitad inferior */
+        .card-bottom {
+            padding: 15px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-bottom p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Número flotante */
+        .step-num {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-title);
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        /* Icono circular con anillos */
+        .icon-wrap {
+            width: 70px;
+            height: 70px;
+            margin: 10px auto 15px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .icon-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -5px;
+            border-radius: 50%;
+            border: 1px dashed currentColor;
+            opacity: 0.3;
+        }
+
+        .icon-wrap i {
+            font-size: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .flow-card h3 {
+            font-family: var(--font-title);
+            font-size: 1rem;
+            letter-spacing: 1px;
+        }
+
+        /* Colores específicos por tarjeta */
+        .card-1 { border-color: var(--c-cyan); box-shadow: inset 0 0 20px rgba(0, 243, 255, 0.05), 0 0 15px rgba(0, 243, 255, 0.1); }
+        .card-1 .step-num, .card-1 .icon-wrap { color: var(--c-cyan); border: 1px solid var(--c-cyan); }
+        .card-1 h3 { color: var(--c-cyan); text-shadow: 0 0 8px rgba(0,243,255,0.5); }
+        
+        .card-2 { border-color: var(--c-purple); box-shadow: inset 0 0 20px rgba(176, 38, 255, 0.05), 0 0 15px rgba(176, 38, 255, 0.1); }
+        .card-2 .step-num, .card-2 .icon-wrap { color: var(--c-purple); border: 1px solid var(--c-purple); }
+        .card-2 h3 { color: var(--c-purple); text-shadow: 0 0 8px rgba(176,38,255,0.5); }
+        
+        .card-3 { border-color: var(--c-pink); box-shadow: inset 0 0 20px rgba(255, 0, 85, 0.05), 0 0 15px rgba(255, 0, 85, 0.1); }
+        .card-3 .step-num, .card-3 .icon-wrap { color: var(--c-pink); border: 1px solid var(--c-pink); }
+        .card-3 h3 { color: var(--c-pink); text-shadow: 0 0 8px rgba(255,0,85,0.5); }
+        
+        .card-4 { border-color: var(--c-green); box-shadow: inset 0 0 20px rgba(57, 255, 20, 0.05), 0 0 15px rgba(57, 255, 20, 0.1); }
+        .card-4 .step-num, .card-4 .icon-wrap { color: var(--c-green); border: 1px solid var(--c-green); }
+        .card-4 h3 { color: var(--c-green); text-shadow: 0 0 8px rgba(57,255,20,0.5); }
+        
+        .card-5 { border-color: var(--c-blue); box-shadow: inset 0 0 20px rgba(0, 123, 255, 0.05), 0 0 15px rgba(0, 123, 255, 0.1); }
+        .card-5 .step-num, .card-5 .icon-wrap { color: var(--c-blue); border: 1px solid var(--c-blue); }
+        .card-5 h3 { color: var(--c-cyan); text-shadow: 0 0 8px rgba(0,243,255,0.5); } /* El título es cyan en la imagen */
+
+        /* Flechas Chevron entre tarjetas */
+        .chevron {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            position: relative;
+        }
+
+        .chevron i {
+            font-size: 1.5rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        .chevron.c1 { color: var(--c-purple); }
+        .chevron.c2 { color: var(--c-pink); }
+        .chevron.c3 { color: var(--c-green); }
+        .chevron.c4 { color: var(--c-cyan); }
+
+        /* Bucle de retroalimentación */
+        .loop-container {
+            position: relative;
+            height: 60px;
+            margin-bottom: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .loop-line {
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+            right: 5%;
+            height: 40px;
+            border-bottom: 2px dashed rgba(0, 243, 255, 0.4);
+            border-left: 2px dashed rgba(0, 243, 255, 0.4);
+            border-right: 2px dashed rgba(0, 243, 255, 0.4);
+            border-radius: 0 0 15px 15px;
+            z-index: 1;
+        }
+
+        .loop-arrow-left {
+            position: absolute;
+            left: 5%;
+            bottom: 35px;
+            color: var(--c-cyan);
+            font-size: 1rem;
+            transform: translateX(-50%);
+        }
+
+        .loop-pill {
+            background: var(--bg-panel);
+            border: 1px solid var(--c-cyan);
+            border-radius: 30px;
+            padding: 10px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 2;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2), inset 0 0 10px rgba(0, 243, 255, 0.1);
+            font-size: 0.9rem;
+        }
+
+        .loop-pill i {
+            color: var(--c-cyan);
+            font-size: 1.2rem;
+            animation: spin 4s linear infinite;
+        }
+
+        .loop-pill small {
+            color: var(--text-muted);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            padding-left: 15px;
+            font-size: 0.8rem;
+        }
+
+        /* --- SECCIÓN EJEMPLOS --- */
+        .examples-title {
+            text-align: center;
+            margin-bottom: 30px;
+            font-family: var(--font-title);
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .examples-title .deco-line {
+            height: 1px;
+            width: 50px;
+            background: linear-gradient(90deg, transparent, var(--c-cyan));
+        }
+        .examples-title .deco-line.right {
+            background: linear-gradient(90deg, var(--c-cyan), transparent);
+        }
+        
+        .examples-subtitle {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: -20px;
+            margin-bottom: 30px;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .example-box {
+            border-radius: 12px;
+            padding: 20px;
+            background: rgba(15, 15, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ex-left { border-color: rgba(0, 243, 255, 0.3); box-shadow: inset 0 0 30px rgba(0, 243, 255, 0.02); }
+        .ex-right { border-color: rgba(255, 0, 85, 0.3); box-shadow: inset 0 0 30px rgba(255, 0, 85, 0.02); }
+
+        .ex-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .ex-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 1px solid;
+        }
+
+        .ex-left .ex-icon { color: var(--c-cyan); border-color: var(--c-cyan); box-shadow: 0 0 10px rgba(0,243,255,0.2); }
+        .ex-right .ex-icon { color: var(--c-pink); border-color: var(--c-pink); box-shadow: 0 0 10px rgba(255,0,85,0.2); }
+
+        .ex-header-text h4 {
+            font-family: var(--font-title);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+        .ex-left .ex-header-text h4 { color: var(--c-cyan); }
+        .ex-right .ex-header-text h4 { color: var(--c-pink); }
+
+        .ex-header-text h5 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .ex-tag {
+            margin-left: auto;
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--font-title);
+        }
+
+        /* Pasos dentro de los ejemplos */
+        .step-row {
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .step-row:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Conectores verticales */
+        .step-row:not(:last-child)::after {
+            content: '\f063'; /* FontAwesome arrow-down */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            bottom: -20px;
+            left: 30px;
+            color: var(--c-pink);
+            font-size: 0.8rem;
+            z-index: 1;
+        }
+        .ex-left .step-row:not(:last-child)::after { color: var(--c-cyan); } /* Color flecha izquierda */
+
+        .step-box-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            margin-right: 15px;
+            border: 1px solid;
+            flex-shrink: 0;
+        }
+
+        .step-info {
+            flex-grow: 1;
+        }
+
+        .step-info h6 {
+            font-family: var(--font-title);
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+
+        .step-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .step-inner-tag {
+            font-size: 0.65rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fff;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        /* Colores de pasos (Basado en la paleta del flujo) */
+        .s-cyan .step-box-icon { color: var(--c-cyan); border-color: var(--c-cyan); background: rgba(0,243,255,0.05); }
+        .s-cyan h6 { color: var(--c-cyan); }
+        
+        .s-purple .step-box-icon { color: var(--c-purple); border-color: var(--c-purple); background: rgba(176,38,255,0.05); }
+        .s-purple h6 { color: var(--c-purple); }
+        
+        .s-pink .step-box-icon { color: var(--c-pink); border-color: var(--c-pink); background: rgba(255,0,85,0.05); }
+        .s-pink h6 { color: var(--c-pink); }
+        
+        .s-green .step-box-icon { color: var(--c-green); border-color: var(--c-green); background: rgba(57,255,20,0.05); }
+        .s-green h6 { color: var(--c-green); }
+
+        /* --- FOOTER --- */
+        footer {
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .footer-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 20px;
+            border-radius: 20px;
+            background: rgba(0,0,0,0.5);
+            margin: 0 auto;
+        }
+
+        .footer-main i { color: var(--c-cyan); }
+        .footer-main strong { color: #fff; font-family: var(--font-title); font-weight: 600; }
+
+        .footer-path {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 1px;
+        }
+
+        /* Animaciones */
+        @keyframes pulse {
+            0% { opacity: 0.6; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(3px); }
+            100% { opacity: 0.6; transform: translateX(0); }
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsivo */
+        @media (max-width: 1100px) {
+            .flow-container { flex-direction: column; }
+            .chevron { transform: rotate(90deg); margin: 10px 0; }
+            .chevron i { animation: pulse-down 1.5s infinite; }
+            .loop-line { display: none; }
+            .examples-grid { grid-template-columns: 1fr; }
+        }
+        
+        @keyframes pulse-down {
+            0% { opacity: 0.6; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(3px); }
+            100% { opacity: 0.6; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <!-- HEADER -->
+        <header>
+            <div class="top-bar">
+                <div class="top-badge">
+                    <i class="fa-solid fa-cube"></i> DIAGRAMA DE PROCESO • GESTIÓN ADMINISTRATIVA
+                </div>
+                <div class="top-badge">
+                    <i class="fa-solid fa-rotate"></i> CICLO CONTINUO
+                </div>
+            </div>
+            <h1>
+                <span class="white">FLUJO DE OPERACIÓN</span><br>
+                <span class="cyan">ADMINISTRATIVA</span>
+            </h1>
+            <p class="subtitle">Ciclo de gestión para planear, organizar, dirigir y controlar con mejora continua</p>
+            <div class="divider"></div>
+        </header>
+
+        <!-- FLUJO PRINCIPAL -->
+        <div class="section-header">
+            <div class="line"></div> FLUJO PRINCIPAL <span>Proceso administrativo en 5 fases — orden horizontal</span>
+        </div>
+
+        <div class="flow-container">
+            <!-- 01 -->
+            <div class="flow-card card-1">
+                <div class="step-num">01</div>
+                <div class="card-top">
+                    <div class="icon-wrap"><i class="fa-solid fa-bullseye"></i></div>
+                    <h3>PLANEACIÓN</h3>
+                </div>
+                <div class="card-bottom">
+                    <p>Definir objetivos, metas y estrategias</p>
+                </div>
+            </div>
+
+            <div class="chevron c1"><i class="fa-solid fa-angles-right"></i></div>
+
+            <!-- 02 -->
+            <div class="flow-card card-2">
+                <div class="step-num">02</div>
+                <div class="card-top">
+                    <div class="icon-wrap"><i class="fa-solid fa-sitemap"></i></div>
+                    <h3>ORGANIZACIÓN</h3>
+                </div>
+                <div class="card-bottom">
+                    <p>Estructurar recursos, equipos y funciones</p>
+                </div>
+            </div>
+
+            <div class="chevron c2"><i class="fa-solid fa-angles-right"></i></div>
+
+            <!-- 03 -->
+            <div class="flow-card card-3">
+                <div class="step-num">03</div>
+                <div class="card-top">
+                    <div class="icon-wrap"><i class="fa-solid fa-compass"></i></div>
+                    <h3>DIRECCIÓN</h3>
+                </div>
+                <div class="card-bottom">
+                    <p>Liderar, motivar y comunicar</p>
+                </div>
+            </div>
+
+            <div class="chevron c3"><i class="fa-solid fa-angles-right"></i></div>
+
+            <!-- 04 -->
+            <div class="flow-card card-4">
+                <div class="step-num">04</div>
+                <div class="card-top">
+                    <div class="icon-wrap"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <h3>CONTROL</h3>
+                </div>
+                <div class="card-bottom">
+                    <p>Medir, evaluar y corregir</p>
+                </div>
+            </div>
+
+            <div class="chevron c4"><i class="fa-solid fa-angles-right"></i></div>
+
+            <!-- 05 -->
+            <div class="flow-card card-5">
+                <div class="step-num">05</div>
+                <div class="card-top">
+                    <div class="icon-wrap"><i class="fa-solid fa-arrows-spin"></i></div>
+                    <h3>RETROALIMENTACIÓN</h3>
+                </div>
+                <div class="card-bottom">
+                    <p>Analizar resultados y mejorar el proceso</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CICLO DE RETROALIMENTACIÓN -->
+        <div class="loop-container">
+            <div class="loop-line">
+                <i class="fa-solid fa-caret-up loop-arrow-left"></i>
+            </div>
+            <div class="loop-pill">
+                <i class="fa-solid fa-rotate"></i> CICLO CONTINUO
+                <small>vuelve a Planeación y mejora constantemente</small>
+            </div>
+        </div>
+
+        <!-- EJEMPLOS -->
+        <div class="examples-title">
+            <div class="deco-line"></div>
+            EJEMPLOS DE APLICACIÓN
+            <div class="deco-line right"></div>
+        </div>
+        <div class="examples-subtitle">El mismo flujo aplicado en dos contextos reales</div>
+
+        <div class="examples-grid">
+            <!-- EJEMPLO 1 -->
+            <div class="example-box ex-left">
+                <div class="ex-header">
+                    <div class="ex-icon"><i class="fa-solid fa-rocket"></i></div>
+                    <div class="ex-header-text">
+                        <h4>EJEMPLO 1</h4>
+                        <h5>Startup Tecnológica</h5>
+                    </div>
+                    <div class="ex-tag"><i class="fa-solid fa-mobile-screen"></i> APP DE FINANZAS</div>
+                </div>
+
+                <div class="step-row s-cyan">
+                    <div class="step-box-icon"><i class="fa-solid fa-bullseye"></i></div>
+                    <div class="step-info">
+                        <h6>PLANEACIÓN</h6>
+                        <p>Definir lanzar app de finanzas en 6 meses<br><span style="color:rgba(255,255,255,0.3); font-size:0.7rem;">• Hoja de ruta y presupuesto</span></p>
+                    </div>
+                    <div class="step-inner-tag"><i class="fa-regular fa-clock"></i> 6 MESES</div>
+                </div>
+
+                <div class="step-row s-purple">
+                    <div class="step-box-icon"><i class="fa-solid fa-users-gear"></i></div>
+                    <div class="step-info">
+                        <h6>ORGANIZACIÓN</h6>
+                        <p>Crear equipos de desarrollo, diseño, marketing y finanzas</p>
+                    </div>
+                    <div class="step-inner-tag"><i class="fa-solid fa-code"></i> <i class="fa-solid fa-pen-nib"></i> <i class="fa-solid fa-bullhorn"></i></div>
+                </div>
+
+                <div class="step-row s-pink">
+                    <div class="step-box-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                    <div class="step-info">
+                        <h6>DIRECCIÓN</h6>
+                        <p>Liderar con visión, motivar con hitos y comunicación diaria<br><span style="color:rgba(255,255,255,0.3); font-size:0.7rem;">• Seguimiento constante del equipo</span></p>
+                    </div>
+                </div>
+
+                <div class="step-row s-green">
+                    <div class="step-box-icon"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="step-info">
+                        <h6>CONTROL</h6>
+                        <p>Revisar avances semanales en sprints, evaluar cronograma y ajustar</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EJEMPLO 2 -->
+            <div class="example-box ex-right">
+                <div class="ex-header">
+                    <div class="ex-icon"><i class="fa-solid fa-industry"></i></div>
+                    <div class="ex-header-text">
+                        <h4>EJEMPLO 2</h4>
+                        <h5>Empresa de Manufactura</h5>
+                    </div>
+                    <div class="ex-tag"><i class="fa-solid fa-chart-bar"></i> PRODUCCIÓN</div>
+                </div>
+
+                <div class="step-row s-cyan">
+                    <div class="step-box-icon"><i class="fa-solid fa-bullseye"></i></div>
+                    <div class="step-info">
+                        <h6>PLANEACIÓN</h6>
+                        <p>Producir 10.000 unidades este trimestre</p>
+                    </div>
+                    <div class="step-inner-tag"><i class="fa-solid fa-box"></i> 10.000 UND / TRIM</div>
+                </div>
+
+                <div class="step-row s-purple">
+                    <div class="step-box-icon"><i class="fa-solid fa-users-gear"></i></div>
+                    <div class="step-info">
+                        <h6>ORGANIZACIÓN</h6>
+                        <p>Asignar personal a línea, turnos y responsable de calidad</p>
+                    </div>
+                </div>
+
+                <div class="step-row s-pink">
+                    <div class="step-box-icon"><i class="fa-solid fa-eye"></i></div>
+                    <div class="step-info">
+                        <h6>DIRECCIÓN</h6>
+                        <p>Supervisar producción, motivar operarios y resolver problemas</p>
+                    </div>
+                </div>
+
+                <div class="step-row s-green">
+                    <div class="step-box-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <div class="step-info">
+                        <h6>CONTROL</h6>
+                        <p>Medir unidades, verificar calidad, comparar con objetivo y corregir</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="footer-main">
+                <i class="fa-solid fa-right-left"></i> <strong>Flujo de Operación Administrativa</strong> | Solo flujo de operación • Ciclo orientado a resultados
+            </div>
+            <div class="footer-path">
+                Planeación &rarr; Organización &rarr; Dirección &rarr; Control &rarr; Retroalimentación &rarr; Planeación
+            </div>
+        </footer>
+    </div>
+
+    <!-- JS para el brillo dinámico -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Efecto de latido suave en el contenedor del ciclo
+            const loopPill = document.querySelector('.loop-pill');
+            setInterval(() => {
+                loopPill.style.boxShadow = '0 0 25px rgba(0, 243, 255, 0.4), inset 0 0 15px rgba(0, 243, 255, 0.2)';
+                setTimeout(() => {
+                    loopPill.style.boxShadow = '0 0 15px rgba(0, 243, 255, 0.2), inset 0 0 10px rgba(0, 243, 255, 0.1)';
+                }, 800);
+            }, 1600);
+        });
+    </script>
+</body>
+</html>
