@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VirtualBox - Web Share API Lab (REAL)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Consolas, monospace;
+      }
+      body {
+        background: #0f172a;
+        color: #e2e8f0;
+        margin: 0;
+        padding: 20px;
+      }
+      .vbox-window {
+        max-width: 960px;
+        margin: auto;
+        border: 2px solid #334155;
+        border-radius: 8px;
+        background: #1e293b;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+      }
+      .titlebar {
+        background: #020617;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #334155;
+      }
+      .titlebar span {
+        font-weight: bold;
+        color: #38bdf8;
+      }
+      .badge {
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .ok {
+        background: #065f46;
+        color: #34d399;
+      }
+      .err {
+        background: #7f1d1d;
+        color: #f87171;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 16px;
+      }
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .panel {
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 14px;
+      }
+      .panel h3 {
+        margin-top: 0;
+        font-size: 14px;
+        color: #94a3b8;
+        text-transform: uppercase;
+        border-bottom: 1px solid #1e293b;
+        padding-bottom: 6px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: #cbd5e1;
+        margin-top: 10px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        background: #1e293b;
+        border: 1px solid #475569;
+        color: #f8fafc;
+        padding: 8px;
+        border-radius: 4px;
+        margin-top: 4px;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 4px;
+        font-weight: bold;
+        margin-top: 12px;
+        transition: 0.2s;
+      }
+      .btn-run {
+        background: #22c55e;
+        color: #052e16;
+        width: 100%;
+        font-size: 15px;
+      }
+      .btn-run:hover {
+        background: #16a34a;
+      }
+      .btn-snap {
+        background: #3b82f6;
+        color: white;
+        font-size: 12px;
+        margin-right: 6px;
+      }
+      .btn-clear {
+        background: #475569;
+        color: white;
+        font-size: 12px;
+      }
+      .console {
+        background: #020617;
+        color: #22c55e;
+        height: 220px;
+        overflow-y: auto;
+        padding: 10px;
+        font-size: 12px;
+        border-radius: 4px;
+        border: 1px solid #334155;
+      }
+      .log-err {
+        color: #f87171;
+      }
+      .log-warn {
+        color: #fbbf24;
+      }
+      .log-info {
+        color: #38bdf8;
+      }
+      .snap-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #1e293b;
+        padding: 6px 10px;
+        margin-top: 6px;
+        border-radius: 4px;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="vbox-window">
+      <div class="titlebar">
+        <span>🖥️ VirtualBox VM: WebShare_API_Runtime [Ejecutando]</span>
+        <div id="env-badges"></div>
+      </div>
+
+      <div class="grid">
+        <!-- PANEL IZQUIERDO: PAYLOAD REAL -->
+        <div class="panel">
+          <h3>1. Parámetros del Payload (navigator.share)</h3>
+          <label>Title (Título):</label>
+          <input
+            type="text"
+            id="share-title"
+            value="Proyecto Cibertec - Gemelo Digital"
+          />
+
+          <label>Text (Mensaje):</label>
+          <textarea id="share-text" rows="2">
+Probando la API nativa navigator.share() en vivo desde mi laboratorio.</textarea
+          >
+
+          <label>URL (Enlace válido con https://):</label>
+          <input type="text" id="share-url" value="https://mozilla.org" />
+
+          <label>
+            <input type="checkbox" id="include-file" style="width: auto" />
+            Incluir archivo real generado en memoria (<code>prueba.txt</code>)
+          </label>
+
+          <button class="btn-run" onclick="ejecutarShareReal()">
+            ▶ INVOCAR navigator.share() REAL
+          </button>
+        </div>
+
+        <!-- PANEL DERECHO: SNAPSHOTS Y CONSOLA -->
+        <div class="panel">
+          <h3>2. Snapshots (Instantáneas de Estado)</h3>
+          <div>
+            <button class="btn-snap" onclick="guardarSnapshot()">
+              📸 Guardar Snapshot
+            </button>
+            <button
+              class="btn-clear"
+              onclick="document.getElementById('console').innerHTML = ''"
+            >
+              🧹 Limpiar Logs
+            </button>
+          </div>
+          <div id="snapshots-list"></div>
+
+          <h3 style="margin-top: 16px">
+            3. Kernel / Consola de Ejecución Real
+          </h3>
+          <div class="console" id="console"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const consoleEl = document.getElementById("console");
+      const snapshots = [];
+
+      function log(msg, type = "") {
+        const time = new Date().toLocaleTimeString();
+        const div = document.createElement("div");
+        div.className = type;
+        div.textContent = `[${time}] ${msg}`;
+        consoleEl.appendChild(div);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+      }
+
+      // Diagnóstico real del entorno al iniciar la VM
+      window.onload = () => {
+        const badges = document.getElementById("env-badges");
+        const isSecure = window.isSecureContext;
+        const hasShare = "share" in navigator;
+        const hasCanShare = "canShare" in navigator;
+
+        badges.innerHTML = `
+      <span class="badge ${isSecure ? "ok" : "err"}">SecureContext: ${isSecure}</span>
+      <span class="badge ${hasShare ? "ok" : "err"}">navigator.share: ${hasShare}</span>
+    `;
+
+        log("VM iniciada. Analizando hardware y navegador real...", "log-info");
+        log(`UserAgent: ${navigator.userAgent}`);
+        if (!isSecure)
+          log(
+            "ADVERTENCIA: No estás en HTTPS ni localhost. El navegador bloqueará share().",
+            "log-warn",
+          );
+        if (!hasShare)
+          log(
+            "ERROR CRÍTICO: Este navegador no soporta navigator.share().",
+            "log-err",
+          );
+      };
+
+      async function ejecutarShareReal() {
+        const title = document.getElementById("share-title").value;
+        const text = document.getElementById("share-text").value;
+        const url = document.getElementById("share-url").value;
+        const includeFile = document.getElementById("include-file").checked;
+
+        const payload = { title, text, url };
+
+        if (includeFile) {
+          const file = new File(
+            ["Contenido real generado desde JavaScript"],
+            "prueba.txt",
+            { type: "text/plain" },
+          );
+          payload.files = [file];
+        }
+
+        log(`Preparando payload: ${JSON.stringify(payload)}`, "log-info");
+
+        if (!navigator.share) {
+          log(
+            "❌ Fallo: navigator.share es undefined en este navegador.",
+            "log-err",
+          );
+          return;
+        }
+
+        // Validación previa con canShare()
+        if (navigator.canShare) {
+          const valido = navigator.canShare(payload);
+          log(
+            `navigator.canShare() devolvió: ${valido}`,
+            valido ? "log-info" : "log-warn",
+          );
+          if (!valido) {
+            log(
+              "❌ El navegador rechazó el payload antes de abrir la ventana.",
+              "log-err",
+            );
+            return;
+          }
+        }
+
+        try {
+          log("⏳ Invocando ventana nativa del Sistema Operativo...");
+          await navigator.share(payload);
+          log(
+            "✅ ÉXITO: El usuario compartió el contenido (Promise <fulfilled>).",
+          );
+        } catch (error) {
+          log(`❌ EXCEPCIÓN REAL [${error.name}]: ${error.message}`, "log-err");
+        }
+      }
+
+      function guardarSnapshot() {
+        const snap = {
+          id: snapshots.length + 1,
+          hora: new Date().toLocaleTimeString(),
+          title: document.getElementById("share-title").value,
+          text: document.getElementById("share-text").value,
+          url: document.getElementById("share-url").value,
+          file: document.getElementById("include-file").checked,
+        };
+        snapshots.push(snap);
+        renderSnapshots();
+        log(`📸 Snapshot #${snap.id} guardado correctamente.`, "log-info");
+      }
+
+      function restaurarSnapshot(index) {
+        const s = snapshots[index];
+        document.getElementById("share-title").value = s.title;
+        document.getElementById("share-text").value = s.text;
+        document.getElementById("share-url").value = s.url;
+        document.getElementById("include-file").checked = s.file;
+        log(
+          `🔄 Estado restaurado desde Snapshot #${s.id} (${s.hora}).`,
+          "log-warn",
+        );
+      }
+
+      function renderSnapshots() {
+        const list = document.getElementById("snapshots-list");
+        list.innerHTML = snapshots
+          .map(
+            (s, idx) => `
+      <div class="snap-item">
+        <span>Snapshot #${s.id} (${s.hora}) - ${s.title.slice(0, 18)}...</span>
+        <button class="btn-snap" style="margin:0; padding:4px 8px;" onclick="restaurarSnapshot(${idx})">Restaurar</button>
+      </div>
+    `,
+          )
+          .join("");
+      }
+    </script>
+  </body>
+</html>
